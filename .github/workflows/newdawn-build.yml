@@ -27,9 +27,9 @@ jobs:
       - name: Compile and smoke test
         working-directory: project
         run: |
-          gradle --no-daemon clean build
+          gradle --no-daemon clean assemble testClasses
           for test in RelationshipStateTest FirstJoinConfigTest StoryWindowChoiceLayoutTest StoryResourceLibraryTest; do
-            java -cp build/classes/java/main:build/classes/java/test com.denis.newdawn.$test
+            java -ea -cp build/classes/java/main:build/classes/java/test com.denis.newdawn.$test
           done
       - uses: actions/upload-artifact@v4
         with:
