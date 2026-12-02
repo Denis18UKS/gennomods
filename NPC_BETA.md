@@ -15,3 +15,6 @@ Requires Minecraft 1.21.1, NeoForge and GeckoLib 4.7.5+ (4.x).
 Put lowercase .png, .geo.json, .animation.json files in newdawn/npc/{skins,models,animations}. Use NPC Resources tab, Refresh, select files and animation name, save. Both clients currently need the same files. No forced file sync yet.
 NPC interactions optionally open windows named dialog.<id>.friendly / neutral / hostile / default.
 Scenario lines: event | condition | relative ticks | command. Example: npc.interact | attitude>=70 AND flag:quest_done | 0 | newdawn dialog open welcome @s. Zero relative delay means simultaneous scheduled tick. Future integrations can register custom predicates and emit events. Unknown custom predicate fails closed even when negated.
+
+## Multiplayer and sound
+Server copies valid resources at login (lowercase paths, max 4 MiB/file, 32 MiB total, 512 files), client hashes and loads them as a resource pack; /newdawn assets sync <players> reloads after editing. /newdawn sound play <players> "sounds/replics/voice.ogg" 100 false; stop <players> <file>. First join waits for the resource reload and locally rendered 3x3 staging chunks; unfinished first-join command queue restarts after disconnect. External animation completion still requires a cooperating callback/command; no fabricated detection of unrelated animation mod.

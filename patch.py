@@ -35,3 +35,9 @@ replace(j/"network/NewDawnNetwork.java","        if (player != null && window !=
             var visible = new StoryWindow(window.id(),window.name(),window.type(),window.title(),window.body(),window.x(),window.y(),window.width(),window.height(),window.choiceX(),window.choiceY(),window.choices().stream().map(c -> new StoryChoice(c.label(), com.denis.newdawn.portal.PortalCommandQueue.EMPTY)).toList());
             PacketDistributor.sendToPlayer(player,new ShowStoryWindowPayload(visible));
         }''')
+
+replace(j/"network/NewDawnNetwork.java","        com.denis.newdawn.npc.NpcNetwork.register(registrar);","        com.denis.newdawn.npc.NpcNetwork.register(registrar);\n        com.denis.newdawn.resource.StoryAssets.register(registrar);")
+replace(j/"client/ClientFirstJoinReady.java","if(mc.player==null ||","if(ClientStoryAssets.busy() || mc.player==null ||")
+replace(j/"client/ClientFirstJoinReady.java","if(!mc.level.hasChunkAt(mc.player.blockPosition().offset(x*16,0,z*16)))","if(!mc.level.hasChunkAt(mc.player.blockPosition().offset(x*16,0,z*16)) || !mc.levelRenderer.isSectionCompiled(mc.player.blockPosition().offset(x*16,0,z*16)))")
+replace(j/"network/NewDawnNetwork.java","if (!payload.windowId().equals(ACTIVE_CHOICES.remove(player))) return;","if (!payload.windowId().equals(ACTIVE_CHOICES.get(player))) return;\n        ACTIVE_CHOICES.remove(player);")
+replace(j/"network/NewDawnNetwork.java","if (context.player() instanceof ServerPlayer player) sendStoryWindowLibrary(player, payload.selectedId(), \"\");","if (context.player() instanceof ServerPlayer player && com.denis.newdawn.npc.NpcNetwork.isAuthor(player)) sendStoryWindowLibrary(player, payload.selectedId(), \"\");")
