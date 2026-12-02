@@ -15,7 +15,7 @@ public final class MediaDecoder implements AutoCloseable {
  private volatile SourceDataLine line;
  private volatile boolean closed,videoEnded,audioEnded,finished;
  private volatile String error="",audioWarning="";
- private volatile float volume=.8f;
+ private volatile float volume=0f;
  public MediaDecoder(Path source,int width,int height,int fps,double start,boolean loop){
  this(source,width,height,fps,start,loop,Ffmpeg.resolve(source.toAbsolutePath().getParent().getParent().getParent()),true);
  }

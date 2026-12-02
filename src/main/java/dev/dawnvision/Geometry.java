@@ -13,9 +13,12 @@ public final class Geometry {
  public double cx(){return (x1+x2+1)/2.0+nx()*.501;}
  public double cy(){return (y1+y2+1)/2.0;}
  public double cz(){return (z1+z2+1)/2.0+nz()*.501;}
+ public double videoX(){return cx()+nx()*.03125;}
+ public double videoZ(){return cz()+nz()*.03125;}
  public int nx(){return face.equals("east")?1:face.equals("west")?-1:0;}
  public int nz(){return face.equals("south")?1:face.equals("north")?-1:0;}
  public int ux(){return -nz();} public int uz(){return nx();}
  }
+ public static float[] fitVideo(float w,float h){float aspect=16f/9f;return w/h>aspect?new float[]{h*aspect,h}:new float[]{w,w/aspect};}
  public static double lightChance(long tick){long t=Math.floorMod(tick,24000);return t<2000?.45:t<10500?.08:t<13500?.8:t<17500?.65:.22;}
 }

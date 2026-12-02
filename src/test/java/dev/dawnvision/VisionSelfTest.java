@@ -19,6 +19,23 @@ public class VisionSelfTest {
  int switches=0;boolean previous=LifeSchedule.lit(22000,seed);for(int dt=1;dt<24000;dt++){boolean current=LifeSchedule.lit(22000L+dt,seed);if(current!=previous)switches++;previous=current;}require(switches<=6,"no flicker");}
  require(eveningOn>dayOn*4&&eveningOn>nightOn*2&&morningOn>dayOn,"daily schedule population");
  require(LifeSchedule.phase(0).equals("morning")&&LifeSchedule.phase(6000).equals("day")&&LifeSchedule.phase(12000).equals("evening")&&LifeSchedule.phase(18000).equals("night"),"clock phases");
+ for(String face:List.of("north","south","east","west")){
+ var rect=Geometry.Rect.of(0,0,0,0,2,0,face);
+ double depth=(rect.videoX()-.5)*rect.nx()+(rect.videoZ()-.5)*rect.nz();
+ require(depth>.53&&depth<.54,"video plane outside solid block "+face);
+ }
+ var l=new Model.Library();var g=new Model.Group();g.id="g";g.name="Test";l.groups.add(g);
+ for(int i=0;i<4;i++){var s=new Model.Surface();s.id="tv"+i;s.kind="tv";l.surfaces.add(s);}
+ BroadcastGroups.setMembers(l,g,List.of("tv0","tv1","tv2","tv3","tv0"));require(g.members.size()==4,"unique members");
+ var rq=new Model.Request();rq.media="test.mp4";BroadcastGroups.start(BroadcastGroups.members(l,g),rq,1234);
+ require(l.surfaces.stream().map(BroadcastGroups::stream).distinct().count()==1,"group shared timeline");
+ BroadcastGroups.pause(BroadcastGroups.members(l,g),3234);require(l.surfaces.stream().allMatch(s->!s.playing&&s.offset==2),"group pause");
+ BroadcastGroups.resume(BroadcastGroups.members(l,g),4234);require(l.surfaces.stream().allMatch(s->s.playing&&s.start==4234),"group resume");
+ BroadcastGroups.stop(BroadcastGroups.members(l,g));require(l.surfaces.stream().noneMatch(s->s.playing),"group stop");
+ var gains=BroadcastGroups.audioGains(Map.of("a",.2f,"b",.8f,"c",.7f,"d",.6f),Map.of("a","clip","b","clip","c","clip","d","clip"));
+ require(gains.values().stream().filter(v->v>0).count()==1&&gains.get("b")==.8f,"single audio owner");
+ require(Math.abs(Geometry.fitVideo(8,8)[0]/Geometry.fitVideo(8,8)[1]-16f/9)<.001,"video aspect");
+ System.out.println("Dawn Vision: group timeline, four screens single audio owner, render geometry passed");
  System.out.println("Light schedule sample: morning="+morningOn+" day="+dayOn+" evening="+eveningOn+" night="+nightOn);
  System.out.println("Dawn Vision: snapshot codec, raycast, parallax, texture, schedule and geometry passed");
  }

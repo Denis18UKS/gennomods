@@ -40,7 +40,7 @@ public final class Net {
  };
  public Type<? extends CustomPacketPayload> type(){return TYPE;}
  }
- public static void register(RegisterPayloadHandlersEvent e){var r=e.registrar("2");r.playToServer(Up.TYPE,Up.CODEC,(m,c)->c.enqueueWork(()->{if(c.player() instanceof ServerPlayer p)handle(p,m.json);}));r.playToClient(Down.TYPE,Down.CODEC,(m,c)->c.enqueueWork(()->ClientState.receive(m.json)));r.playToClient(Snapshot.TYPE,Snapshot.CODEC,(m,c)->c.enqueueWork(()->ClientState.receiveSnapshot(m.point,m.data)));}
+ public static void register(RegisterPayloadHandlersEvent e){var r=e.registrar("3");r.playToServer(Up.TYPE,Up.CODEC,(m,c)->c.enqueueWork(()->{if(c.player() instanceof ServerPlayer p)handle(p,m.json);}));r.playToClient(Down.TYPE,Down.CODEC,(m,c)->c.enqueueWork(()->ClientState.receive(m.json)));r.playToClient(Snapshot.TYPE,Snapshot.CODEC,(m,c)->c.enqueueWork(()->ClientState.receiveSnapshot(m.point,m.data)));}
  static Path path(MinecraftServer s){return s.getWorldPath(LevelResource.ROOT).resolve("dawnvision.json");}
  static Model.Library get(MinecraftServer s){if(owner!=s||library==null){owner=s;try{library=JSON.fromJson(Files.readString(path(s)),Model.Library.class);}catch(Exception e){library=new Model.Library();}if(library==null)library=new Model.Library();}return library;}
  static void save(MinecraftServer s)throws Exception{Path p=path(s),tmp=p.resolveSibling("dawnvision.json.tmp");Files.writeString(tmp,JSON.toJson(get(s)));Files.move(tmp,p,StandardCopyOption.REPLACE_EXISTING);}
@@ -69,7 +69,14 @@ public final class Net {
  case "pause"->{Model.Surface a=surface(l,r.id);if(a.playing){a.offset+=Math.max(0,System.currentTimeMillis()-a.start)/1000d;a.playing=false;}}
  case "resume"->{Model.Surface a=surface(l,r.id);if(!a.media.isBlank()){a.start=System.currentTimeMillis();a.playing=true;}}
  case "stop"->{Model.Surface a=surface(l,r.id);a.playing=false;a.offset=0;}
- case "delete"->{Model.Surface a=surface(l,r.id);l.surfaces.remove(a);}
+ case "delete"->{Model.Surface a=surface(l,r.id);l.surfaces.remove(a);for(var g:l.groups)g.members.remove(a.id);}
+ case "groupCreate"->{if(l.groups.size()>=128)throw new IllegalArgumentException("Лимит групп");Model.Group g=new Model.Group();g.id=id();g.name=name(r.name);BroadcastGroups.setMembers(l,g,r.members);l.groups.add(g);}
+ case "groupEdit"->{Model.Group g=BroadcastGroups.find(l,r.id);String title=name(r.name);BroadcastGroups.setMembers(l,g,r.members);g.name=title;}
+ case "groupDelete"->l.groups.remove(BroadcastGroups.find(l,r.id));
+ case "groupPlay"->BroadcastGroups.start(BroadcastGroups.members(l,BroadcastGroups.find(l,r.id)),r,System.currentTimeMillis());
+ case "groupPause"->BroadcastGroups.pause(BroadcastGroups.members(l,BroadcastGroups.find(l,r.id)),System.currentTimeMillis());
+ case "groupResume"->BroadcastGroups.resume(BroadcastGroups.members(l,BroadcastGroups.find(l,r.id)),System.currentTimeMillis());
+ case "groupStop"->BroadcastGroups.stop(BroadcastGroups.members(l,BroadcastGroups.find(l,r.id)));
  case "deletePoint"->{if(l.surfaces.stream().anyMatch(a->a.point.equals(r.id)))throw new IllegalArgumentException("Точка используется");l.points.remove(point(l,r.id));}
  case "rename"->surface(l,r.id).name=name(r.name);
  case "sync"->{PacketDistributor.sendToPlayer(p,new Down(JSON.toJson(l)));return;}
