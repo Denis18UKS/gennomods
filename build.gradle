@@ -1,6 +1,6 @@
 plugins { id 'java'; id 'net.neoforged.moddev' version '2.0.148' }
 group = 'dev.dawnvision'
-version = '0.1.6-alpha'
+version = '0.1.7-alpha'
 base { archivesName = 'DawnVision-1.21.1-neoforge' }
 java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
 neoForge {
@@ -10,7 +10,7 @@ neoForge {
 }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 tasks.register('sourceZip', Zip) {
- archiveFileName = 'DawnVision-0.1.6-alpha-SOURCE.zip'
+ archiveFileName = 'DawnVision-0.1.7-alpha-SOURCE.zip'
  destinationDirectory = layout.buildDirectory.dir('distributions')
  from projectDir
  exclude 'build/**', '.gradle/**', '.git/**', 'run/**', 'runs/**'

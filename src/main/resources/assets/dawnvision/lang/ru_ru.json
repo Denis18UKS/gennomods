@@ -4,5 +4,6 @@
   "block.dawnvision.life_light": "Имитатор жизни 3×3",
   "item.dawnvision.configurator": "Dev-конфигуратор",
   "itemGroup.dawnvision.main": "Dawn Vision",
-  "block.dawnvision.corner_life_light": "Угловой имитатор жизни 3×3"
+  "block.dawnvision.corner_life_light": "Угловой имитатор жизни 3×3",
+  "options.dawnvision.television": "Телевизор"
 }

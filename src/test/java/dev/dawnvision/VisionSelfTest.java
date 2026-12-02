@@ -36,6 +36,11 @@ public class VisionSelfTest {
  require(gains.values().stream().filter(v->v>0).count()==1&&gains.get("b")==.8f,"single audio owner");
  require(Math.abs(Geometry.fitVideo(8,8)[0]/Geometry.fitVideo(8,8)[1]-16f/9)<.001,"video aspect");
  System.out.println("Dawn Vision: group timeline, four screens single audio owner, render geometry passed");
+ require(TvVolume.combined(.8f,0f,1f)==0f,"TV mute");
+ require(TvVolume.combined(.8f,1f,0f)==0f,"master mute");
+ require(Math.abs(TvVolume.combined(.8f,.5f,.5f)-.2f)<.0001f,"volume multiplication");
+ java.nio.file.Path cfg=java.nio.file.Files.createTempDirectory("dawn-tv-volume");try{var p=cfg.resolve("volume.txt");TvVolume.write(p,.37f);require(Math.abs(TvVolume.read(p)-.37f)<.0001f,"volume persisted");java.nio.file.Files.delete(p);}finally{java.nio.file.Files.delete(cfg);}
+ System.out.println("Dawn Vision: TV volume, master mute and saved preference passed");
  System.out.println("Light schedule sample: morning="+morningOn+" day="+dayOn+" evening="+eveningOn+" night="+nightOn);
  System.out.println("Dawn Vision: snapshot codec, raycast, parallax, texture, schedule and geometry passed");
  }

@@ -65,7 +65,7 @@ public final class MediaDecoder implements AutoCloseable {
   firstFrame.await();if(closed||presented.get()==0)return;l.start();
   byte[] buf=new byte[4096];int n;
   while(!closed&&(n=in.readNBytes(buf,0,buf.length))>0){
-   n-=n%4;float gain=volume;
+   n-=n%4;float gain=TvVolume.gain(volume);
    for(int i=0;i<n;i+=2){int sample=(short)((buf[i]&255)|(buf[i+1]<<8));int v=(int)(sample*gain);buf[i]=(byte)v;buf[i+1]=(byte)(v>>8);}
    l.write(buf,0,n);
   }
