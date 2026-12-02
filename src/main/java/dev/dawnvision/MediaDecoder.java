@@ -13,7 +13,8 @@ public final class MediaDecoder implements AutoCloseable {
  private volatile float volume=.8f;
  public MediaDecoder(Path source,int width,int height,int fps,double start,boolean loop){
  this.width=width;this.height=height;
- String exe=System.getProperty("dawnvision.ffmpeg","ffmpeg");
+ String exe=Ffmpeg.resolve(source.toAbsolutePath().getParent().getParent().getParent());
+ if(exe==null){error="FFmpeg не найден. Dev-GUI → Телевизоры → Декодер. Установите или выберите ffmpeg.exe.";finished=true;return;}
  String[] common={exe,"-nostdin","-hide_banner","-loglevel","error","-re","-stream_loop",loop?"-1":"0","-ss",Double.toString(Math.max(0,start)),"-i",source.toAbsolutePath().toString()};
  Thread.ofVirtual().start(()->{try{
  Process p=new ProcessBuilder(append(common,"-an","-vf","scale="+width+":"+height+":force_original_aspect_ratio=decrease,pad="+width+":"+height+":(ow-iw)/2:(oh-ih)/2,fps="+fps,"-pix_fmt","rgb24","-f","rawvideo","pipe:1")).redirectError(ProcessBuilder.Redirect.DISCARD).start();video=p;if(closed){p.destroyForcibly();return;}try(InputStream in=p.getInputStream()){int n=width*height*3;while(!closed){byte[] frame=in.readNBytes(n);if(frame.length!=n)break;latest.set(frame);}}if(!closed&&p.waitFor()!=0)error="FFmpeg: ошибка декодирования";

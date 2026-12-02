@@ -1,6 +1,6 @@
 plugins { id 'java'; id 'net.neoforged.moddev' version '2.0.148' }
 group = 'dev.dawnvision'
-version = '0.1.1-alpha'
+version = '0.1.2-alpha'
 base { archivesName = 'DawnVision-1.21.1-neoforge' }
 java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
 neoForge {
@@ -10,7 +10,7 @@ neoForge {
 }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 tasks.register('sourceZip', Zip) {
- archiveFileName = 'DawnVision-0.1.1-alpha-SOURCE.zip'
+ archiveFileName = 'DawnVision-0.1.2-alpha-SOURCE.zip'
  destinationDirectory = layout.buildDirectory.dir('distributions')
  from projectDir
  exclude 'build/**', '.gradle/**', '.git/**', 'run/**', 'runs/**'
@@ -22,3 +22,19 @@ tasks.register('verifyVision', JavaExec) {
  mainClass = 'dev.dawnvision.VisionSelfTest'
 }
 tasks.named('check') { dependsOn tasks.named('verifyVision') }
+
+def panelAssets = layout.buildDirectory.dir('generated/panel-assets')
+tasks.register('generatePanelAssets') {
+ outputs.dir(panelAssets)
+ doLast {
+   def dir = new File(panelAssets.get().asFile,'assets/dawnvision/textures/block')
+   dir.mkdirs()
+   ['life_panel_off':0x2d2925, 'life_panel_on':0xffdb9c].each { name, rgb ->
+     def image = new java.awt.image.BufferedImage(16,16,java.awt.image.BufferedImage.TYPE_INT_RGB)
+     for(int y=0;y<16;y++) for(int x=0;x<16;x++) image.setRGB(x,y,rgb)
+     javax.imageio.ImageIO.write(image,'png',new File(dir,name+'.png'))
+   }
+ }
+}
+sourceSets.main.resources.srcDir(panelAssets)
+tasks.named('processResources') { dependsOn tasks.named('generatePanelAssets') }

@@ -1,1 +1,7 @@
-{"block.dawnvision.broadcast_screen":"Телевещательный экран","block.dawnvision.virtual_window":"Виртуальное окно","block.dawnvision.life_light":"Имитатор жизни","item.dawnvision.configurator":"Dev-конфигуратор"}
+{
+  "block.dawnvision.broadcast_screen": "Телевещательный экран",
+  "block.dawnvision.virtual_window": "Виртуальное окно",
+  "block.dawnvision.life_light": "Имитатор жизни 3×3",
+  "item.dawnvision.configurator": "Dev-конфигуратор",
+  "itemGroup.dawnvision.main": "Dawn Vision"
+}

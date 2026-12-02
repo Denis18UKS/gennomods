@@ -42,9 +42,9 @@ public final class ClientEvents {
  static Key key(Model.Surface s){double ratio=(double)s.rect.width()/s.rect.height();int w=ratio>=1?640:Math.max(16,(int)(360*ratio));int h=ratio>=1?Math.max(16,(int)(640/ratio)):360;return new Key(s.media,s.start,s.offset,s.loop,w,h);}
  static boolean near(Model.Surface s,Minecraft m){return s.playing&&s.kind.equals("tv")&&s.dimension.equals(m.level.dimension().location().toString())&&m.player.distanceToSqr(s.rect.cx(),s.rect.cy(),s.rect.cz())<Math.pow(Math.max(128,s.radius),2);}
  @SubscribeEvent public static void tick(ClientTickEvent.Post e){Minecraft m=Minecraft.getInstance();WindowRenderer.tick(m);if(m.level==null||m.player==null){clear();return;}
- if(tick++%10!=0)return;Map<Key,Float> wanted=new HashMap<>();for(var s:ClientState.library.surfaces)if(near(s,m)&&Files.isRegularFile(mediaDir().resolve(s.media))){double distance=Math.sqrt(m.player.distanceToSqr(s.rect.cx(),s.rect.cy(),s.rect.cz()));float v=(float)(s.volume*Math.max(0,1-distance/s.radius));wanted.merge(key(s),v,Math::max);}
+ if(tick++%2!=0)return;Map<Key,Float> wanted=new HashMap<>();for(var s:ClientState.library.surfaces)if(near(s,m)&&Files.isRegularFile(mediaDir().resolve(s.media))){double distance=Math.sqrt(m.player.distanceToSqr(s.rect.cx(),s.rect.cy(),s.rect.cz()));float v=(float)(s.volume*Math.max(0,1-distance/s.radius));wanted.merge(key(s),v,Math::max);}
  players.entrySet().removeIf(x->{if(wanted.containsKey(x.getKey()))return false;x.getValue().close();return true;});
- for(var x:wanted.entrySet()){if(players.size()>=8&&!players.containsKey(x.getKey()))continue;players.computeIfAbsent(x.getKey(),Player::new).decoder.volume(x.getValue());}
+ for(var x:wanted.entrySet()){if(players.size()>=8&&!players.containsKey(x.getKey()))continue;Player current=players.get(x.getKey());if(current!=null&&current.decoder.finished()&&!current.decoder.error().isEmpty()&&Ffmpeg.resolve(m.gameDirectory.toPath())!=null&&current.decoder.error().startsWith("FFmpeg не найден")){current.close();players.remove(x.getKey());}players.computeIfAbsent(x.getKey(),Player::new).decoder.volume(x.getValue());}
  }
  static void clear(){players.values().forEach(Player::close);players.clear();}
  @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut e){clear();WindowRenderer.clear();ClientState.library=new Model.Library();a=null;b=null;}
