@@ -24,3 +24,14 @@ replace(j/"command/RelationshipCommands.java","relation=Commands.literal(\"relat
 replace(j/"command/RelationshipCommands.java","relation=Commands.literal(\"relationship\").requires(RelationshipCommands::dev)","relation=Commands.literal(\"relationship\").requires(s->s.hasPermission(2))")
 with (p/"build.gradle").open("a") as f: f.write("\nrepositories { maven { url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/' } }\ndependencies { implementation 'software.bernie.geckolib:geckolib-neoforge-1.21.1:4.7.5' }\n")
 with (p/"src/main/resources/META-INF/neoforge.mods.toml").open("a") as f:f.write('\n[[dependencies.newdawn]]\nmodId="geckolib"\ntype="required"\nversionRange="[4.7.5,5)"\nordering="AFTER"\nside="BOTH"\n')
+
+# Prevent invoking arbitrary saved choice command queues from a forged/replayed selection packet.
+replace(j/"network/NewDawnNetwork.java","    private NewDawnNetwork() {}",'''    private static final java.util.Map<ServerPlayer,UUID> ACTIVE_CHOICES = new java.util.WeakHashMap<>();
+    private NewDawnNetwork() {}''')
+replace(j/"network/NewDawnNetwork.java","        StoryChoice choice = window.choices().get(payload.index());","        if (!payload.windowId().equals(ACTIVE_CHOICES.remove(player))) return;\n        StoryChoice choice = window.choices().get(payload.index());")
+replace(j/"network/NewDawnNetwork.java","        if (player != null && window != null) PacketDistributor.sendToPlayer(player, new ShowStoryWindowPayload(window));",'''        if (player != null && window != null) {
+            if (window.type() == StoryWindowType.CHOICE) ACTIVE_CHOICES.put(player,window.id()); else ACTIVE_CHOICES.remove(player);
+            // Do not expose command bodies to the receiving player.
+            var visible = new StoryWindow(window.id(),window.name(),window.type(),window.title(),window.body(),window.x(),window.y(),window.width(),window.height(),window.choiceX(),window.choiceY(),window.choices().stream().map(c -> new StoryChoice(c.label(), com.denis.newdawn.portal.PortalCommandQueue.EMPTY)).toList());
+            PacketDistributor.sendToPlayer(player,new ShowStoryWindowPayload(visible));
+        }''')

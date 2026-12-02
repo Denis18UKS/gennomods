@@ -18,8 +18,8 @@ public final class NpcEditor extends Screen{
  private int parse(EditBox e,int old){try{return Integer.parseInt(e.getValue());}catch(Exception ex){return old;}}
  private void capture(){if(tab==0&&name!=null)form=new NpcNetwork.Form(form.id(),name.getValue(),desc.getValue(),parse(kind,form.kindness()),parse(trust,form.trustfulness()),parse(resent,form.resentment()),parse(initial,form.initialAttitude()),parse(initialTrust,form.initialTrust()),forgive,form.rules(),form.points(),invulnerable);if(tab==1&&rules!=null)form=new NpcNetwork.Form(form.id(),form.name(),form.description(),form.kindness(),form.trustfulness(),form.resentment(),form.initialAttitude(),form.initialTrust(),forgive,rules.getValue(),form.points(),invulnerable);}
  private void tab(int t){capture();tab=t;clearWidgets();init();}
- @Override protected void init(){int w=Math.min(440,width-16),x=(width-w)/2,third=w/4;
- button("Характер",x,22,third,()->tab(0));button("Реакции",x+third,22,third,()->tab(1));button("Маршрут",x+third*2,22,third,()->tab(2));button("Ресурсы",x+third*3,22,w-third*3,()->send("assets",""));
+ @Override protected void init(){int w=Math.min(440,width-16),x=(width-w)/2,third=w/5;
+ button("Характер",x,22,third,()->tab(0));button("Реакции",x+third,22,third,()->tab(1));button("Маршрут",x+third*2,22,third,()->tab(2));button("Ресурсы",x+third*3,22,third,()->send("assets",""));button("Сценарии",x+third*4,22,w-third*4,()->send("scenario",""));
  if(tab==0){int half=(w-8)/2;name=field(form.name(),x,56,w,80);desc=field(form.description(),x,90,w,2000);kind=field(""+form.kindness(),x,124,half,3);trust=field(""+form.trustfulness(),x+half+8,124,half,3);resent=field(""+form.resentment(),x,158,half,3);initial=field(""+form.initialAttitude(),x+half+8,158,half,3);initialTrust=field(""+form.initialTrust(),x,192,half,3);
  button("Прощение: "+(forgive?"да":"нет"),x+half+8,192,half,()->{capture();forgive=!forgive;clearWidgets();init();});
  }else if(tab==1){rules=new MultiLineEditBox(font,x,67,w,Math.max(40,height-112),Component.literal("help 10 5 false"),Component.literal("Правила"));rules.setCharacterLimit(12000);rules.setValue(form.rules());addRenderableWidget(rules);}

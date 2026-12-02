@@ -9,6 +9,8 @@ public final class StoryProgress extends SavedData{
  public StoryProgress(){}
  public StoryProgress(CompoundTag t,HolderLookup.Provider p){data=t.getCompound("Data");}
  public static StoryProgress get(ServerLevel l){return l.getServer().overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(StoryProgress::new,StoryProgress::new),"newdawn_story_progress");}
+ public String scenario(String npc){return data.getString("scenario/"+npc);}
+ public void scenario(String npc,String text){StoryScenario.parse(text);data.putString("scenario/"+npc,text);setDirty();}
  public boolean revealed(UUID id){return data.getBoolean("identity/"+id);}
  public void reveal(UUID id,boolean yes){data.putBoolean("identity/"+id,yes);setDirty();}
  public int reputation(String faction,UUID id){String k="reputation/"+id+"/"+faction;return data.contains(k)?data.getInt(k):50;}

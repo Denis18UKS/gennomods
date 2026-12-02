@@ -11,12 +11,17 @@ public final class StoryEvents {
  private static final List<Consumer<Context>> LISTENERS=new ArrayList<>();
  public static void registerCondition(String id,Predicate<Context> predicate){if(CONDITIONS.putIfAbsent(id,predicate)!=null)throw new IllegalArgumentException("Duplicate condition: "+id);}
  public static void subscribe(Consumer<Context> listener){LISTENERS.add(Objects.requireNonNull(listener));}
- public static boolean condition(String id,Context context){var p=CONDITIONS.get(id);return p!=null&&p.test(context);}
+ public static Boolean conditionValue(String id,Context context){var p=CONDITIONS.get(id);return p==null?null:p.test(context);}
+ public static boolean condition(String id,Context context){return Boolean.TRUE.equals(conditionValue(id,context));}
+ private static final Set<String> ACTIVE=new HashSet<>();
  public static RelationshipState emit(ServerPlayer p,String npc,String event){
  if(event==null||!event.matches("[a-zA-Z0-9_.:-]{1,128}"))throw new IllegalArgumentException("Invalid event");
- var d=RelationshipSavedData.get(p.serverLevel());var s=d.react(npc,p.getUUID(),event);
- var ctx=new Context(p,npc,event);for(var listener:List.copyOf(LISTENERS))listener.accept(ctx);
- return s;
+ var d=RelationshipSavedData.get(p.serverLevel());String key=p.getUUID()+"/"+npc+"/"+event;
+ if(!ACTIVE.add(key))return d.state(npc,p.getUUID());
+ try {var s=d.react(npc,p.getUUID(),event);var ctx=new Context(p,npc,event);
+ for(var listener:List.copyOf(LISTENERS))listener.accept(ctx);
+ StoryScenario.run(ctx,StoryProgress.get(p.serverLevel()).scenario(npc));return s;
+ } finally {ACTIVE.remove(key);}
  }
  public static void interact(ServerPlayer p,String npc){
  var s=emit(p,npc,"npc.interact");

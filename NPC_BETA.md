@@ -10,3 +10,8 @@ Requires Minecraft 1.21.1, NeoForge and GeckoLib 4.7.5+ (4.x).
 - StoryEvents.emit, registerCondition, subscribe are server-thread extension hooks. Missing predicates return false.
 - GUI route controls add player's current location, clear, start/stop.
 - Beta: bundled humanoid geometry, breathing/walk, not a fully dynamic GeckoLib asset library. Resource synchronization, blink, full authoring timeline and all screen scaling remain incomplete.
+
+## Asset and scene editor
+Put lowercase .png, .geo.json, .animation.json files in newdawn/npc/{skins,models,animations}. Use NPC Resources tab, Refresh, select files and animation name, save. Both clients currently need the same files. No forced file sync yet.
+NPC interactions optionally open windows named dialog.<id>.friendly / neutral / hostile / default.
+Scenario lines: event | condition | relative ticks | command. Example: npc.interact | attitude>=70 AND flag:quest_done | 0 | newdawn dialog open welcome @s. Zero relative delay means simultaneous scheduled tick. Future integrations can register custom predicates and emit events. Unknown custom predicate fails closed even when negated.
