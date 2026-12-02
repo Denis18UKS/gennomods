@@ -14,6 +14,12 @@ public class VisionSelfTest {
  int[] texture=new int[256];Arrays.fill(texture,0xff00ff00);int green=VoxelRay.cast(round,new VoxelRay.V(.5,.5,.5),new VoxelRay.V(0,0,1),Map.of(5,texture));require(((green>>8)&255)>200,"texture sampling");
  require(Geometry.lightChance(12000)>Geometry.lightChance(6000),"lighting schedule");
  require(Geometry.Rect.of(0,0,0,4,2,0,"north").width()==5,"screen geometry");
+ int dayOn=0,eveningOn=0,nightOn=0,morningOn=0;
+ for(int i=0;i<1000;i++){long seed=LifeSchedule.seed(i,0,1);if(LifeSchedule.lit(6000,seed))dayOn++;if(LifeSchedule.lit(13000,seed))eveningOn++;if(LifeSchedule.lit(21000,seed))nightOn++;if(LifeSchedule.lit(1000,seed))morningOn++;
+ int switches=0;boolean previous=LifeSchedule.lit(22000,seed);for(int dt=1;dt<24000;dt++){boolean current=LifeSchedule.lit(22000L+dt,seed);if(current!=previous)switches++;previous=current;}require(switches<=6,"no flicker");}
+ require(eveningOn>dayOn*4&&eveningOn>nightOn*2&&morningOn>dayOn,"daily schedule population");
+ require(LifeSchedule.phase(0).equals("morning")&&LifeSchedule.phase(6000).equals("day")&&LifeSchedule.phase(12000).equals("evening")&&LifeSchedule.phase(18000).equals("night"),"clock phases");
+ System.out.println("Light schedule sample: morning="+morningOn+" day="+dayOn+" evening="+eveningOn+" night="+nightOn);
  System.out.println("Dawn Vision: snapshot codec, raycast, parallax, texture, schedule and geometry passed");
  }
 }

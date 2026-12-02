@@ -28,6 +28,7 @@ public final class VisionTabs {
   e.accept(DawnVision.WINDOW_ITEM.get());
   e.accept(DawnVision.SCREEN_ITEM.get());
   e.accept(DawnVision.LIGHT_ITEM.get());
+  e.accept(DawnVision.CORNER_ITEM.get());
   e.accept(DawnVision.TOOL.get());
  }
 }

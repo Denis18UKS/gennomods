@@ -38,22 +38,27 @@ public final class LifeLight extends Block {
  }
  @Override public void setPlacedBy(Level level,BlockPos pos,BlockState state,LivingEntity placer,ItemStack stack){
  super.setPlacedBy(level,pos,state,placer,stack);if(level.isClientSide)return;
- Direction face=state.getValue(FACING);boolean lit=level.random.nextDouble()<Geometry.lightChance(level.getDayTime());
+ Direction face=state.getValue(FACING);boolean lit=scheduled(level,pos);
  BATCH.set(true);
  try{for(int u=0;u<3;u++)for(int v=0;v<3;v++)level.setBlock(at(pos,face,u,v),state.setValue(U,u).setValue(V,v).setValue(LIT,lit),3);}finally{BATCH.remove();}
- level.scheduleTick(pos,this,40+level.random.nextInt(81));
+ level.scheduleTick(pos,this,40+level.random.nextInt(61));
  }
  @Override protected void onPlace(BlockState s,Level level,BlockPos pos,BlockState old,boolean moving){
  super.onPlace(s,level,pos,old,moving);
  if(!level.isClientSide&&!old.is(this)&&center(s)&&!BATCH.get())level.scheduleTick(pos,this,20+level.random.nextInt(21));
  }
+ static boolean scheduled(Level level,BlockPos center){
+ long seed=LifeSchedule.seed(center.asLong(),0L,level.dimension().location().hashCode());
+ return LifeSchedule.lit(level.getDayTime(),seed);
+ }
  @Override protected void tick(BlockState s,ServerLevel level,BlockPos pos,RandomSource random){
- if(!s.is(this)||!center(s))return;Direction face=s.getValue(FACING);boolean lit=random.nextDouble()<Geometry.lightChance(level.getDayTime());
+ if(!s.is(this)||!center(s))return;Direction face=s.getValue(FACING);boolean lit=scheduled(level,pos);
+ for(int u=0;u<3;u++)for(int v=0;v<3;v++)if(!level.hasChunkAt(at(pos,face,u,v))){level.scheduleTick(pos,this,40);return;}
  for(int u=0;u<3;u++)for(int v=0;v<3;v++){
  BlockPos p=at(pos,face,u,v);if(!level.hasChunkAt(p))continue;BlockState q=level.getBlockState(p);
  if(part(q,face,u,v)&&q.getValue(LIT)!=lit)level.setBlock(p,q.setValue(LIT,lit),3);
  }
- level.scheduleTick(pos,this,40+random.nextInt(81));
+ level.scheduleTick(pos,this,40+random.nextInt(61));
  }
  @Override protected void onRemove(BlockState s,Level level,BlockPos pos,BlockState next,boolean moving){
  super.onRemove(s,level,pos,next,moving);if(level.isClientSide||next.is(this)||BATCH.get())return;

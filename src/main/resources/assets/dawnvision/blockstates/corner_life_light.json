@@ -1,0 +1,1 @@
+{"multipart":[{"when":{"lit":"false"},"apply":{"model":"dawnvision:block/life_panel_off"}},{"when":{"lit":"true"},"apply":{"model":"dawnvision:block/life_panel_on"}}]}
