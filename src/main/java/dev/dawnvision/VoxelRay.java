@@ -21,6 +21,56 @@ public final class VoxelRay {
  }
  return pixels;
  }
+ /** Source position is the saved eye, not a wide plane cutting through the source building. */
+ public static V rayDirection(View v,double nx,double ny){
+  V f=forward(v.yaw,v.pitch),r=right(v.yaw),u=up(v.yaw,v.pitch);
+  return f.mul(Math.max(.18,v.depth)).add(r.mul(nx*v.windowW/2-v.eyeX)).add(u.mul(ny*v.windowH/2-v.eyeY)).norm();
+ }
+ public static V sourceEye(View v){
+  V r=right(v.yaw),u=up(v.yaw,v.pitch);
+  return v.center.add(r.mul(Math.max(-2,Math.min(2,v.eyeX*.35)))).add(u.mul(Math.max(-1.5,Math.min(1.5,v.eyeY*.35))));
+ }
+ public static int[] renderModels(VisionData data,View v,int w,int h,Map<Integer,RayModel.Mesh> meshes,Map<Integer,int[]> textures){
+  int[] out=new int[w*h];V eye=sourceEye(v);
+  for(int y=0;y<h;y++)for(int x=0;x<w;x++){
+   V ray=rayDirection(v,2*(x+.5)/w-1,1-2*(y+.5)/h);
+   out[y*w+x]=castModels(data,eye,ray,meshes,textures);
+  }
+  return out;
+ }
+ public static int castModels(VisionData d,V origin,V ray,Map<Integer,RayModel.Mesh> meshes,Map<Integer,int[]> tex){
+ V o=origin.add(ray.mul(.06));
+ int x=floor(o.x),y=floor(o.y),z=floor(o.z),sx=ray.x>=0?1:-1,sy=ray.y>=0?1:-1,sz=ray.z>=0?1:-1;
+ double tx=edge(o.x,x,ray.x),ty=edge(o.y,y,ray.y),tz=edge(o.z,z,ray.z),ix=inv(ray.x),iy=inv(ray.y),iz=inv(ray.z),t=0;
+ int axis=2,sky=sky(d,ray.y);double sunlight=sun(d),remaining=1,rr=0,gg=0,bb=0;
+ for(int steps=0;steps<500&&t<140&&remaining>.015;steps++){
+  if(!d.contains(x,y,z))break;
+  int value=d.cell(x,y,z);
+  if(value!=0){
+   int id=VisionData.id(value);double end=Math.min(tx,Math.min(ty,tz));
+   RayModel.Mesh mesh=meshes.get(id);RayModel.Hit hit=null;
+   if(mesh!=null)hit=mesh.hit(o.x-x,o.y-y,o.z-z,ray.x,ray.y,ray.z,t,end);
+   else {
+    int rgb=d.colors().getOrDefault(id,0x999999)|0xff000000;int[] a=tex.get(id);
+    if(a!=null){double px=o.x+ray.x*t,py=o.y+ray.y*t,pz=o.z+ray.z*t;
+     double u=axis==0?frac(pz):frac(px),vv=axis==1?frac(pz):1-frac(py);
+     rgb=a[Math.min(15,(int)(vv*16))*16+Math.min(15,(int)(u*16))];}
+    if((rgb>>>24)>=16)hit=new RayModel.Hit(t,rgb,axis,sy<0);
+   }
+   if(hit!=null){
+    int rgb=hit.color();double alpha=(rgb>>>24)/255.0;
+    double side=hit.axis()==1?(hit.top()?1:.68):hit.axis()==0?.83:.92;
+    double light=Math.min(1.18,Math.max(.15,sunlight*side+VisionData.light(value)/15.0*.85));
+    int color=shade(rgb,light);
+    double fog=Math.max(0,Math.min(.4,(hit.t()-70)/100));color=mix(color,sky,fog);
+    double weight=remaining*alpha;rr+=((color>>16)&255)*weight;gg+=((color>>8)&255)*weight;bb+=(color&255)*weight;remaining*=1-alpha;
+   }
+  }
+  if(tx<=ty&&tx<=tz){t=tx;tx+=ix;x+=sx;axis=0;}else if(ty<=tz){t=ty;ty+=iy;y+=sy;axis=1;}else{t=tz;tz+=iz;z+=sz;axis=2;}
+ }
+ rr+=((sky>>16)&255)*remaining;gg+=((sky>>8)&255)*remaining;bb+=(sky&255)*remaining;
+ return 0xff000000|((int)Math.min(255,rr+.5)<<16)|((int)Math.min(255,gg+.5)<<8)|(int)Math.min(255,bb+.5);
+ }
  static int floor(double x){return (int)Math.floor(x);}
  static double frac(double x){return x-Math.floor(x);}
  static double inv(double v){return Math.abs(v)<1e-10?Double.POSITIVE_INFINITY:Math.abs(1/v);}
@@ -50,7 +100,7 @@ public final class VoxelRay {
  }
  return sky;
  }
- static double sun(VisionData d){if(!d.sky())return .35;double day=.5+.5*Math.cos((Math.floorMod(d.time(),24000)-6000)*Math.PI/12000.0);return (.18+.82*day)*(d.thunder()?.52:d.rain()?.72:1);}
+ static double sun(VisionData d){if(!d.sky())return .35;double t=Math.floorMod(d.time(),24000);double day=t<11500?1:t<14000?1-(t-11500)/2500:t<22000?0:(t-22000)/2000;return (.18+.82*day)*(d.thunder()?.52:d.rain()?.72:1);}
  static int sky(VisionData d,double y){if(!d.sky())return 0xff29262e;double s=sun(d);int high=d.rain()?0xff7b8290:0xff69a5e8,low=d.rain()?0xffa0a5aa:0xffc7d9e8;return shade(mix(low,high,Math.max(0,Math.min(1,y))),Math.max(.14,s));}
  static int shade(int c,double s){return 0xff000000|(Math.min(255,(int)(((c>>16)&255)*s))<<16)|(Math.min(255,(int)(((c>>8)&255)*s))<<8)|Math.min(255,(int)((c&255)*s));}
  static int mix(int a,int b,double t){double s=1-t;return 0xff000000|(((int)(((a>>16)&255)*s+((b>>16)&255)*t))<<16)|(((int)(((a>>8)&255)*s+((b>>8)&255)*t))<<8)|(int)((a&255)*s+(b&255)*t);}

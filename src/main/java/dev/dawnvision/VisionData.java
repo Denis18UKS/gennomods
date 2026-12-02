@@ -4,7 +4,7 @@ import java.util.*;
 import java.util.zip.*;
 /** Server block states, not captured screenshots. */
 public record VisionData(int x0,int y0,int z0,int w,int h,int d,long time,boolean rain,boolean thunder,boolean sky,int[] cells,Map<Integer,Integer> colors) {
- public static final int R=48,H=81,W=97,D=97,MAX_BYTES=950000;
+ public static final int R=80,H=129,W=161,D=161,MAX_BYTES=950000;
  public int cell(int x,int y,int z){int i=x-x0,j=y-y0,k=z-z0;if(i<0||i>=w||j<0||j>=h||k<0||k>=d)return 0;return cells[(j*d+k)*w+i];}
  public boolean contains(int x,int y,int z){return x>=x0&&x<x0+w&&y>=y0&&y<y0+h&&z>=z0&&z<z0+d;}
  public static int pack(int stateId,int light){if(stateId<0||stateId>=0xfffffe)throw new IllegalArgumentException("Invalid block state");return (Math.max(0,Math.min(15,light))<<24)|(stateId+1);}

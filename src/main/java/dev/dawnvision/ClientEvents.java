@@ -57,9 +57,9 @@ public final class ClientEvents {
  static void clear(){players.values().forEach(Player::close);players.clear();}
  @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut e){clear();WindowRenderer.clear();ClientState.library=new Model.Library();a=null;b=null;}
  @SubscribeEvent public static void render(RenderLevelStageEvent e){
- if(e.getStage()!=RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES)return;Minecraft m=Minecraft.getInstance();if(m.level==null||m.player==null)return;
+ if(e.getStage()!=RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES&&e.getStage()!=RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS)return;Minecraft m=Minecraft.getInstance();if(m.level==null||m.player==null)return;
  var camera=e.getCamera().getPosition();PoseStack pose=e.getPoseStack();if(pose==null)return;
- WindowRenderer.render(m,camera,pose,e.getFrustum());
+ if(e.getStage()==RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS){WindowRenderer.render(m,camera,pose,e.getFrustum());return;}
  var buffers=m.renderBuffers().bufferSource();for(var s:ClientState.library.surfaces){if(!near(s,m))continue;Player p=players.get(key(s));if(p==null)continue;p.update();if(!p.visible())continue;Geometry.Rect r=s.rect;double dx=camera.x-r.cx(),dz=camera.z-r.cz();if(dx*r.nx()+dz*r.nz()<=0)continue;
  pose.pushPose();pose.translate(r.videoX()-camera.x,r.cy()-camera.y,r.videoZ()-camera.z);var mat=pose.last();VertexConsumer v=buffers.getBuffer(RenderType.entityCutoutNoCullZOffset(p.id,false));float w=r.width()/2f-.005f,h=r.height()/2f-.005f;float[] fit=Geometry.fitVideo(w,h);w=fit[0];h=fit[1];
  vertex(v,mat,r.ux()*w,h,r.uz()*w,0,0,r);vertex(v,mat,r.ux()*w,-h,r.uz()*w,0,1,r);vertex(v,mat,-r.ux()*w,-h,-r.uz()*w,1,1,r);vertex(v,mat,-r.ux()*w,h,-r.uz()*w,1,0,r);pose.popPose();buffers.endBatch(RenderType.entityCutoutNoCullZOffset(p.id,false));}

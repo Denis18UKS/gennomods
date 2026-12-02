@@ -61,6 +61,20 @@ public class VisionSelfTest {
  }}
  require(DevLayout.rows(140,242,12)==4,"small GUI fits four rows");
  System.out.println("Dawn Vision: adaptive GUI pagination layout passed");
+ var view=new VoxelRay.View(new VoxelRay.V(.5,.5,.5),0,0,0,0,3,14,4);
+ require(VoxelRay.sourceEye(view).equals(view.center()),"saved center is eye");
+ require(VoxelRay.rayDirection(view,0,0).z()>.99,"center ray faces saved yaw");
+ int[] transparent=new int[]{0x4000ff00};
+ var aa=new RayModel.Vertex(0,0,0,0,0);var bb=new RayModel.Vertex(1,0,0,1,0);var cc=new RayModel.Vertex(1,1,0,1,1);var dd=new RayModel.Vertex(0,1,0,0,1);
+ var glass=new RayModel.Mesh(List.of(new RayModel.Triangle(aa,bb,cc,transparent,1,0xffffff,2,false),new RayModel.Triangle(aa,cc,dd,transparent,1,0xffffff,2,false)));
+ require(glass.hit(.5,.5,-1,0,0,1,0,2).color()>>>24==64,"texture alpha preserved");
+ int[] testCells=new int[9*9*9];testCells[(4*9+5)*9+4]=VisionData.pack(6,15);testCells[(4*9+6)*9+4]=VisionData.pack(5,15);
+ var scene2=new VisionData(-4,-4,-4,9,9,9,6000,false,false,true,testCells,Map.of(5,0xff0000,6,0x00ff00));
+ int blended=VoxelRay.castModels(scene2,new VoxelRay.V(.5,.5,.5),new VoxelRay.V(0,0,1),Map.of(6,glass),Map.of());
+ require(((blended>>16)&255)>140&&((blended>>8)&255)>40,"glass reveals red block behind it");
+ require(glass.hit(1.2,.5,-1,0,0,1,0,2)==null,"model geometry not a whole cube");
+ require(VisionData.R>=80,"city viewing distance");
+ System.out.println("Dawn Vision: saved-eye projection, baked geometry and transparent glass passed");
  System.out.println("Light schedule sample: morning="+morningOn+" day="+dayOn+" evening="+eveningOn+" night="+nightOn);
  System.out.println("Dawn Vision: snapshot codec, raycast, parallax, texture, schedule and geometry passed");
  }
