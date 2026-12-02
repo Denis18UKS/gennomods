@@ -13,7 +13,7 @@ public final class DawnVision {
  public static final DeferredRegister.Blocks BLOCKS=DeferredRegister.createBlocks(ID);
  public static final DeferredRegister.Items ITEMS=DeferredRegister.createItems(ID);
  public static final net.neoforged.neoforge.registries.DeferredBlock<Block> SCREEN=BLOCKS.register("broadcast_screen",()->new Block(BlockBehaviour.Properties.of().strength(2)));
- public static final net.neoforged.neoforge.registries.DeferredBlock<GlassBlock> WINDOW=BLOCKS.register("virtual_window",()->new GlassBlock(BlockBehaviour.Properties.of().strength(2).noOcclusion()));
+ public static final net.neoforged.neoforge.registries.DeferredBlock<Block> WINDOW=BLOCKS.register("virtual_window",()->new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS).strength(2).noOcclusion()));
  public static final net.neoforged.neoforge.registries.DeferredBlock<LifeLight> LIGHT=BLOCKS.register("life_light",()->new LifeLight(BlockBehaviour.Properties.of().strength(1)));
  public static final net.neoforged.neoforge.registries.DeferredItem<BlockItem> SCREEN_ITEM=ITEMS.registerSimpleBlockItem("broadcast_screen",SCREEN);
  public static final net.neoforged.neoforge.registries.DeferredItem<BlockItem> WINDOW_ITEM=ITEMS.registerSimpleBlockItem("virtual_window",WINDOW);
