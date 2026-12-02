@@ -29,6 +29,7 @@ public final class ClientStoryAssets{
  case StoryAssets.END->{if(!receiving)return;receiving=false;Map<String,byte[]> verified=new LinkedHashMap<>();pending.forEach((name,t)->{if(t.offset==t.bytes.length&&StoryAssets.sha(t.bytes).equals(t.hash))verified.put(name,t.bytes);});pending.clear();remote=Map.copyOf(verified);long token=generation;try{NpcAssetPack.refresh();Minecraft.getInstance().reloadResourcePacks().whenComplete((v,e)->Minecraft.getInstance().execute(()->{if(generation==token)busy=false;}));}catch(Exception ex){busy=false;}}
  case StoryAssets.PLAY->play(p.name(),p.size()/100f,p.index()==1);
  case StoryAssets.STOP->stop(p.name());
+ case StoryAssets.OPEN->Minecraft.getInstance().setScreen(new StorySoundLibraryScreen());
  default->{}
  }}
  public static void play(String name,float volume,boolean loop){if(!StoryAssets.valid(name)||!name.startsWith("sounds/"))return;stop(name);ResourceLocation id=ResourceLocation.tryParse("newdawn:story/"+name.substring(7,name.length()-4));if(id==null)return;var mc=Minecraft.getInstance();var s=new SimpleSoundInstance(id,SoundSource.MASTER,Math.max(0,Math.min(1,volume)),1f,SoundInstance.createUnseededRandom(),loop,0,SoundInstance.Attenuation.NONE,0,0,0,true);active.put(name,s);mc.getSoundManager().play(s);}

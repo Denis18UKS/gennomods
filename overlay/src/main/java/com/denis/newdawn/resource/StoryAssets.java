@@ -18,7 +18,7 @@ import java.security.MessageDigest;
 @EventBusSubscriber(modid=NewDawn.MOD_ID)
 public final class StoryAssets {
  public static final int CHUNK=65536,MAX_FILE=4*1024*1024,MAX_TOTAL=32*1024*1024,MAX_FILES=512;
- public static final int START=0,FILE=1,CHUNK_DATA=2,END=3,PLAY=4,STOP=5;
+ public static final int START=0,FILE=1,CHUNK_DATA=2,END=3,PLAY=4,STOP=5,OPEN=6;
  public record Packet(int op,String name,int index,int size,String hash,byte[] bytes) implements CustomPacketPayload{
   public static final Type<Packet> TYPE=new Type<>(ResourceLocation.fromNamespaceAndPath("newdawn","story_assets"));
   public static final StreamCodec<RegistryFriendlyByteBuf,Packet> CODEC=StreamCodec.of((b,p)->{b.writeVarInt(p.op);b.writeUtf(p.name,250);b.writeVarInt(p.index);b.writeVarInt(p.size);b.writeUtf(p.hash,64);b.writeByteArray(p.bytes);},b->new Packet(b.readVarInt(),b.readUtf(250),b.readVarInt(),b.readVarInt(),b.readUtf(64),b.readByteArray(CHUNK)));
@@ -45,6 +45,7 @@ public final class StoryAssets {
  private static void send(ServerPlayer p,int op,String name,int index,int size,String hash,byte[] bytes){PacketDistributor.sendToPlayer(p,new Packet(op,name,index,size,hash,bytes));}
  public static void sync(ServerPlayer p){Map<String,byte[]> data=snapshot();send(p,START,"",0,data.size(),"",new byte[0]);for(var entry:data.entrySet()){byte[] b=entry.getValue();String path=entry.getKey();send(p,FILE,path,0,b.length,sha(b),new byte[0]);for(int i=0;i<b.length;i+=CHUNK)send(p,CHUNK_DATA,path,i,b.length,"",Arrays.copyOfRange(b,i,Math.min(b.length,i+CHUNK)));}send(p,END,"",0,0,"",new byte[0]);}
  public static void sound(ServerPlayer p,String name,int volume,boolean loop){if(!valid(name)||!name.startsWith("sounds/"))throw new IllegalArgumentException("Expected sounds/category/file.ogg");send(p,PLAY,name,loop?1:0,Math.max(0,Math.min(100,volume)),"",new byte[0]);}
+ public static void openLibrary(ServerPlayer p){send(p,OPEN,"",0,0,"",new byte[0]);}
  public static void stop(ServerPlayer p,String name){send(p,STOP,name,0,0,"",new byte[0]);}
  @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent e){if(e.getEntity() instanceof ServerPlayer p)sync(p);}
 }

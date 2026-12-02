@@ -20,7 +20,7 @@ public final class NpcAssetPack {
  public static List<String> files(String category,String suffix,String search)throws IOException{
   return StoryResourceLibrary.list(base().resolve("npc").resolve(category),suffix,search).stream().map(s->s.replace('\\','/')).filter(s->s.matches("[a-z0-9_./-]+")&&!s.contains("..")&&s.length()<=200).toList();
  }
- public static List<String> animations(String file){if(file.isBlank())return List.of("idle","walk");try{var p=base().resolve("npc/animations").resolve(file);if(!Files.isRegularFile(p,LinkOption.NOFOLLOW_LINKS)||Files.size(p)>4*1024*1024)return List.of();var a=JsonParser.parseString(Files.readString(p)).getAsJsonObject().getAsJsonObject("animations");return a.keySet().stream().filter(s->s.matches("[a-zA-Z0-9_.:-]{1,128}")).sorted().toList();}catch(Exception e){return List.of();}}
+ public static List<String> animations(String file){if(file.isBlank())return List.of("idle","eyes","walk","wave","talk_1","talk_2","think","eye_blink","run");try{var p=base().resolve("npc/animations").resolve(file);if(!Files.isRegularFile(p,LinkOption.NOFOLLOW_LINKS)||Files.size(p)>4*1024*1024)return List.of();var a=JsonParser.parseString(Files.readString(p)).getAsJsonObject().getAsJsonObject("animations");return a.keySet().stream().filter(s->s.matches("[a-zA-Z0-9_.:-]{1,128}")).sorted().toList();}catch(Exception e){return List.of();}}
  public static void refresh()throws IOException {
   Path root=pack();Files.createDirectories(root);
   Files.writeString(root.resolve("pack.mcmeta"),"{\"pack\":{\"pack_format\":34,\"description\":\"NewDawn local assets\"}}");

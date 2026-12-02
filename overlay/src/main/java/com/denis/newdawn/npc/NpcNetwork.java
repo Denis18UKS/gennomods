@@ -38,6 +38,7 @@ public final class NpcNetwork{
  case "save_scenario"->StoryProgress.get(p.serverLevel()).scenario(n.characterId(),v.json);
  case "assets"->{PacketDistributor.sendToPlayer(p,new Data("assets",n.getId(),GSON.toJson(new Assets(n.model(),n.skin(),n.animationFile(),n.animationName()))));return;}
  case "save_assets"->{Assets a=GSON.fromJson(v.json,Assets.class);if(!valid(a.model,".geo.json")||!valid(a.skin,".png")||!valid(a.animationFile,".animation.json")||a.animationName==null||a.animationName.length()>128||(!a.animationName.isEmpty()&&!a.animationName.matches("[a-zA-Z0-9_.:-]+")))throw new IllegalArgumentException("Invalid asset");n.assets(a.model,a.skin,a.animationFile,a.animationName);}
+ case "preview_route"->{for(var point:n.route())p.serverLevel().sendParticles(p,net.minecraft.core.particles.ParticleTypes.END_ROD,false,point.getX()+.5,point.getY()+.8,point.getZ()+.5,12,.2,.3,.2,0.01);return;}
  case "point"->n.addPoint(p.blockPosition());
  case "clear"->n.clearRoute();
  case "patrol"->n.patrol(true);
