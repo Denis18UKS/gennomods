@@ -1,29 +1,8 @@
-
-Installation information
-=======
-
-This template repository can be directly cloned to get you started with a new
-mod. Simply create a new repository cloned from this one, by following the
-instructions provided by [GitHub](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template).
-
-Once you have your clone, simply open the repository in the IDE of your choice. The usual recommendation for an IDE is either IntelliJ IDEA or Eclipse.
-
-If at any point you are missing libraries in your IDE, or you've run into problems you can
-run `gradlew --refresh-dependencies` to refresh the local cache. `gradlew clean` to reset everything 
-{this does not affect your code} and then start the process again.
-
-Mapping Names:
-============
-The MDK is configured to use the official mapping names from Mojang for methods and fields 
-in the Minecraft codebase. These names are covered by a specific license. All modders should be aware of this
-license. For the latest license text, refer to the mapping file itself, or the reference copy here:
-https://github.com/NeoForged/NeoForm/blob/main/Mojang.md
-
-MDG Legacy:
-==========
-This template uses [ModDevGradle Legacy](https://github.com/neoforged/ModDevGradle). Documentation can be found [here](https://github.com/neoforged/ModDevGradle/blob/main/LEGACY.md).
-
-Additional Resources: 
-==========
-Community Documentation: https://docs.neoforged.net/  
-NeoForged Discord: https://discord.neoforged.net/
+# Dawn Vision 0.1.0-alpha
+NeoForge 1.21.1, Java 21. Это экспериментальная сборка, не финальный релиз.
+- Для окон нужен установленный Immersive Portals CE для 1.21.1 NeoForge на клиенте и сервере. Интеграция использует NBT портала с отключенной телепортацией. Требуется проверка в игре.
+- Для MP4 нужен ffmpeg в PATH либо JVM-аргумент -Ddawnvision.ffmpeg=C:/path/ffmpeg.exe. Импорт через GUI копирует файл в dawnvision/media в папке клиента. Для мультиплеера один и тот же файл с одинаковым именем должен быть у всех клиентов. Автоматическая передача файлов через сервер пока отсутствует.
+- Креативная вкладка функциональных блоков. ЛКМ/ПКМ с конфигуратором — две точки плоской стены, Shift+ПКМ — меню. Для окна сначала сохраните точку обзора, затем выберите ее в библиотеке. Для экрана выделите прямоугольник из специальных блоков и создайте телевизор; импортируйте MP4 и запустите в библиотеке.
+- Свет работает автоматически, рандомно, по игровому времени; пока без групп и регулировок.
+- Телевизор декодирует поток RGB24 и PCM во время проигрывания, без PNG/GIF. Альфа: локальное MP4, 30 fps, до 8 активных потоков, звук с затуханием по расстоянию, пауза гасит экран. HLS, серверная загрузка, групповые команды, точная синхронизация, цвет/яркость и расширенное администрирование еще не готовы.
+- Проверка совместимости Iris/Sodium/Create и фактического рендера в игре обязательна.

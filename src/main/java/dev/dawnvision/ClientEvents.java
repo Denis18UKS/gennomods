@@ -1,0 +1,59 @@
+package dev.dawnvision;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.client.event.*;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.client.renderer.*;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.ResourceLocation;
+import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.vertex.*;
+import java.nio.file.*;
+import java.util.*;
+@EventBusSubscriber(modid="dawnvision",value=Dist.CLIENT,bus=EventBusSubscriber.Bus.GAME)
+public final class ClientEvents {
+ static BlockPos a,b;static Direction face;static String selectionDim="";static int tick=0;
+ static Path mediaDir(){return Minecraft.getInstance().gameDirectory.toPath().resolve("dawnvision").resolve("media");}
+ @SubscribeEvent public static void click(InputEvent.InteractionKeyMappingTriggered e){
+ Minecraft m=Minecraft.getInstance();if(m.player==null||!m.player.hasPermissions(2)||!m.player.getMainHandItem().is(DawnVision.TOOL.get()))return;
+ if(e.getHand()!=InteractionHand.MAIN_HAND)return;
+ if(e.isUseItem()&&m.player.isShiftKeyDown()){e.setCanceled(true);e.setSwingHand(false);m.setScreen(new DevScreen());return;}
+ if(m.hitResult instanceof BlockHitResult hit&&hit.getType()==net.minecraft.world.phys.HitResult.Type.BLOCK&&(e.isAttack()||e.isUseItem())){
+ e.setCanceled(true);e.setSwingHand(false);String dim=m.level.dimension().location().toString();if(!dim.equals(selectionDim)){a=null;b=null;selectionDim=dim;}
+ if(e.isAttack()){a=hit.getBlockPos();face=hit.getDirection();}else{b=hit.getBlockPos();if(face==null)face=hit.getDirection();}
+ m.player.displayClientMessage(Component.literal((e.isAttack()?"Точка 1: ":"Точка 2: ")+hit.getBlockPos().toShortString()),true);
+ }else if(e.isUseItem()){e.setCanceled(true);e.setSwingHand(false);m.setScreen(new DevScreen());}
+ }
+ record Key(String media,long start,double offset,boolean loop,int width,int height){}
+ static final Map<Key,Player> players=new HashMap<>();
+ static final class Player implements AutoCloseable{
+ final MediaDecoder decoder;final DynamicTexture texture;final ResourceLocation id;boolean ready=false;boolean errorShown=false;
+ Player(Key k){decoder=new MediaDecoder(mediaDir().resolve(k.media),k.width,k.height,30,k.offset+Math.max(0,System.currentTimeMillis()-k.start)/1000d,k.loop);texture=new DynamicTexture(new NativeImage(k.width,k.height,false));id=Minecraft.getInstance().getTextureManager().register("dawnvision_video",texture);}
+ void update(){byte[] p=decoder.take();if(p!=null){NativeImage im=texture.getPixels();if(im==null)return;int n=0;for(int y=0;y<decoder.height;y++)for(int x=0;x<decoder.width;x++){int r=p[n++]&255,g=p[n++]&255,b=p[n++]&255;im.setPixelRGBA(x,y,0xff000000|(b<<16)|(g<<8)|r);}texture.upload();ready=true;}if(!errorShown&&!decoder.error().isEmpty()){errorShown=true;var pl=Minecraft.getInstance().player;if(pl!=null)pl.displayClientMessage(Component.literal(decoder.error()),false);}}
+ public void close(){decoder.close();Minecraft.getInstance().getTextureManager().release(id);}
+ }
+ static Key key(Model.Surface s){double ratio=(double)s.rect.width()/s.rect.height();int w=ratio>=1?640:Math.max(16,(int)(360*ratio));int h=ratio>=1?Math.max(16,(int)(640/ratio)):360;return new Key(s.media,s.start,s.offset,s.loop,w,h);}
+ static boolean near(Model.Surface s,Minecraft m){return s.playing&&s.kind.equals("tv")&&s.dimension.equals(m.level.dimension().location().toString())&&m.player.distanceToSqr(s.rect.cx(),s.rect.cy(),s.rect.cz())<Math.pow(Math.max(128,s.radius),2);}
+ @SubscribeEvent public static void tick(ClientTickEvent.Post e){Minecraft m=Minecraft.getInstance();if(m.level==null||m.player==null){clear();return;}
+ if(tick++%10!=0)return;Map<Key,Float> wanted=new HashMap<>();for(var s:ClientState.library.surfaces)if(near(s,m)&&Files.isRegularFile(mediaDir().resolve(s.media))){double distance=Math.sqrt(m.player.distanceToSqr(s.rect.cx(),s.rect.cy(),s.rect.cz()));float v=(float)(s.volume*Math.max(0,1-distance/s.radius));wanted.merge(key(s),v,Math::max);}
+ players.entrySet().removeIf(x->{if(wanted.containsKey(x.getKey()))return false;x.getValue().close();return true;});
+ for(var x:wanted.entrySet()){if(players.size()>=8&&!players.containsKey(x.getKey()))continue;players.computeIfAbsent(x.getKey(),Player::new).decoder.volume(x.getValue());}
+ }
+ static void clear(){players.values().forEach(Player::close);players.clear();}
+ @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut e){clear();ClientState.library=new Model.Library();a=null;b=null;}
+ @SubscribeEvent public static void render(RenderLevelStageEvent e){
+ if(e.getStage()!=RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES)return;Minecraft m=Minecraft.getInstance();if(m.level==null||m.player==null)return;
+ var camera=e.getCamera().getPosition();PoseStack pose=e.getPoseStack();if(pose==null)return;
+ var buffers=m.renderBuffers().bufferSource();for(var s:ClientState.library.surfaces){if(!near(s,m))continue;Player p=players.get(key(s));if(p==null)continue;p.update();if(!p.ready||p.decoder.finished()&&!s.loop)continue;Geometry.Rect r=s.rect;double dx=camera.x-r.cx(),dz=camera.z-r.cz();if(dx*r.nx()+dz*r.nz()<=0)continue;
+ pose.pushPose();pose.translate(r.cx()-camera.x,r.cy()-camera.y,r.cz()-camera.z);var mat=pose.last();VertexConsumer v=buffers.getBuffer(RenderType.entityCutoutNoCull(p.id));float w=r.width()/2f,h=r.height()/2f;
+ vertex(v,mat,-r.ux()*w,h,-r.uz()*w,0,0,r);vertex(v,mat,-r.ux()*w,-h,-r.uz()*w,0,1,r);vertex(v,mat,r.ux()*w,-h,r.uz()*w,1,1,r);vertex(v,mat,r.ux()*w,h,r.uz()*w,1,0,r);pose.popPose();buffers.endBatch(RenderType.entityCutoutNoCull(p.id));}
+ }
+ static void vertex(VertexConsumer v,PoseStack.Pose p,float x,float y,float z,float u,float vv,Geometry.Rect r){v.addVertex(p.pose(),x,y,z).setColor(255,255,255,255).setUv(u,vv).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(p,r.nx(),0,r.nz());}
+}
