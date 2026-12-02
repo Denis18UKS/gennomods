@@ -1,0 +1,26 @@
+from pathlib import Path
+p=Path("project")
+j=p/"src/main/java/com/denis/newdawn"
+def replace(path,a,b):
+ s=path.read_text()
+ assert a in s,(path,a)
+ path.write_text(s.replace(a,b))
+replace(j/"command/StoryChatCommands.java",'"Риша",0xB57EDC','"???",0xB57EDC')
+replace(p/"gradle.properties","mod_version=1.4.18-preview","mod_version=1.5.0-beta.1")
+replace(p/"src/main/resources/META-INF/neoforge.mods.toml",'version="1.4.18-preview"','version="1.5.0-beta.1"')
+replace(j/"NewDawn.java","    public static final Supplier<EntityType<PortalEntity>> PORTAL",'''    public static final Supplier<EntityType<com.denis.newdawn.entity.StoryNpc>> NPC = ENTITY_TYPES.register("story_npc", () -> EntityType.Builder.<com.denis.newdawn.entity.StoryNpc>of(com.denis.newdawn.entity.StoryNpc::new, MobCategory.MISC).sized(0.6F,1.8F).clientTrackingRange(10).build("story_npc"));
+    public static final Supplier<EntityType<PortalEntity>> PORTAL''')
+replace(j/"client/NewDawnClient.java","        event.registerEntityRenderer(NewDawn.PORTAL.get(), PortalRenderer::new);","        event.registerEntityRenderer(NewDawn.PORTAL.get(), PortalRenderer::new);\n        event.registerEntityRenderer(NewDawn.NPC.get(), com.denis.newdawn.client.StoryNpcRenderer::new);")
+replace(j/"npc/RelationshipSavedData.java","    public CharacterProfile profile(String npc) {","    public java.util.Set<String> profileIds(){return java.util.Set.copyOf(profiles.keySet());}\n    public CharacterProfile profile(String npc) {")
+replace(j/"npc/RelationshipSavedData.java","RelationshipState.initial(50,50)","RelationshipState.initial(profile(npc).traits().getOrDefault(\"initial_attitude\",50),profile(npc).traits().getOrDefault(\"initial_trust\",50))")
+replace(j/"npc/CharacterProfile.java","return r==null?state:state.apply(action,r.attitudeDelta,r.trustDelta,r.seriousBetrayal);",'''if(r==null)return state;
+        return state.apply(action,adjust(r.attitudeDelta,traits.getOrDefault("kindness",50),traits.getOrDefault("resentment",50)),adjust(r.trustDelta,traits.getOrDefault("trustfulness",50),traits.getOrDefault("resentment",50)),r.seriousBetrayal);
+    }
+    private static int adjust(int delta,int positive,int negative){return (int)Math.round(delta*(0.5+(delta>=0?positive:negative)/100.0));''')
+replace(j/"network/NewDawnNetwork.java",'PROTOCOL_VERSION = "9"','PROTOCOL_VERSION = "10"')
+replace(j/"network/NewDawnNetwork.java","        PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);","        PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);\n        com.denis.newdawn.npc.NpcNetwork.register(registrar);")
+replace(j/"command/RelationshipCommands.java","relation=Commands.literal(\"relationship\").requires(s->s.hasPermission(2))","relation=Commands.literal(\"relationship\").requires(RelationshipCommands::dev)")
+# Existing scripted queues run as a player command source, so restore root permissions; GUI read/write separately checks author.
+replace(j/"command/RelationshipCommands.java","relation=Commands.literal(\"relationship\").requires(RelationshipCommands::dev)","relation=Commands.literal(\"relationship\").requires(s->s.hasPermission(2))")
+with (p/"build.gradle").open("a") as f: f.write("\nrepositories { maven { url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/' } }\ndependencies { implementation 'software.bernie.geckolib:geckolib-neoforge-1.21.1:4.7.5' }\n")
+with (p/"src/main/resources/META-INF/neoforge.mods.toml").open("a") as f:f.write('\n[[dependencies.newdawn]]\nmodId="geckolib"\ntype="required"\nversionRange="[4.7.5,5)"\nordering="AFTER"\nside="BOTH"\n')
