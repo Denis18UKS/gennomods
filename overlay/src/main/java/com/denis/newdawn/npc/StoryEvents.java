@@ -18,6 +18,12 @@ public final class StoryEvents {
  var ctx=new Context(p,npc,event);for(var listener:List.copyOf(LISTENERS))listener.accept(ctx);
  return s;
  }
+ public static void interact(ServerPlayer p,String npc){
+ var s=emit(p,npc,"npc.interact");
+ for(String key:List.of("dialog."+npc+"."+((s.attitude()>=70)?"friendly":(s.attitude()<30?"hostile":"neutral")),"dialog."+npc+".default")){
+  var found=StoryWindowSavedData.get(p.serverLevel()).findByName(key);if(found.isPresent()){NewDawnNetwork.showStoryWindow(p,found.get());break;}
+ }
+ }
  public static boolean openIf(ServerPlayer p,String npc,int minimum,String name){
  if(RelationshipSavedData.get(p.serverLevel()).state(npc,p.getUUID()).attitude()<minimum)return false;
  var w=StoryWindowSavedData.get(p.serverLevel()).findByName(name);w.ifPresent(v->NewDawnNetwork.showStoryWindow(p,v));return w.isPresent();
