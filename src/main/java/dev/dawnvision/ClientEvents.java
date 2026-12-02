@@ -41,19 +41,20 @@ public final class ClientEvents {
  }
  static Key key(Model.Surface s){double ratio=(double)s.rect.width()/s.rect.height();int w=ratio>=1?640:Math.max(16,(int)(360*ratio));int h=ratio>=1?Math.max(16,(int)(640/ratio)):360;return new Key(s.media,s.start,s.offset,s.loop,w,h);}
  static boolean near(Model.Surface s,Minecraft m){return s.playing&&s.kind.equals("tv")&&s.dimension.equals(m.level.dimension().location().toString())&&m.player.distanceToSqr(s.rect.cx(),s.rect.cy(),s.rect.cz())<Math.pow(Math.max(128,s.radius),2);}
- @SubscribeEvent public static void tick(ClientTickEvent.Post e){Minecraft m=Minecraft.getInstance();if(m.level==null||m.player==null){clear();return;}
+ @SubscribeEvent public static void tick(ClientTickEvent.Post e){Minecraft m=Minecraft.getInstance();WindowRenderer.tick(m);if(m.level==null||m.player==null){clear();return;}
  if(tick++%10!=0)return;Map<Key,Float> wanted=new HashMap<>();for(var s:ClientState.library.surfaces)if(near(s,m)&&Files.isRegularFile(mediaDir().resolve(s.media))){double distance=Math.sqrt(m.player.distanceToSqr(s.rect.cx(),s.rect.cy(),s.rect.cz()));float v=(float)(s.volume*Math.max(0,1-distance/s.radius));wanted.merge(key(s),v,Math::max);}
  players.entrySet().removeIf(x->{if(wanted.containsKey(x.getKey()))return false;x.getValue().close();return true;});
  for(var x:wanted.entrySet()){if(players.size()>=8&&!players.containsKey(x.getKey()))continue;players.computeIfAbsent(x.getKey(),Player::new).decoder.volume(x.getValue());}
  }
  static void clear(){players.values().forEach(Player::close);players.clear();}
- @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut e){clear();ClientState.library=new Model.Library();a=null;b=null;}
+ @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut e){clear();WindowRenderer.clear();ClientState.library=new Model.Library();a=null;b=null;}
  @SubscribeEvent public static void render(RenderLevelStageEvent e){
  if(e.getStage()!=RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES)return;Minecraft m=Minecraft.getInstance();if(m.level==null||m.player==null)return;
  var camera=e.getCamera().getPosition();PoseStack pose=e.getPoseStack();if(pose==null)return;
+ WindowRenderer.render(m,camera,pose,e.getFrustum());
  var buffers=m.renderBuffers().bufferSource();for(var s:ClientState.library.surfaces){if(!near(s,m))continue;Player p=players.get(key(s));if(p==null)continue;p.update();if(!p.ready||p.decoder.finished()&&!s.loop)continue;Geometry.Rect r=s.rect;double dx=camera.x-r.cx(),dz=camera.z-r.cz();if(dx*r.nx()+dz*r.nz()<=0)continue;
  pose.pushPose();pose.translate(r.cx()-camera.x,r.cy()-camera.y,r.cz()-camera.z);var mat=pose.last();VertexConsumer v=buffers.getBuffer(RenderType.entityCutoutNoCull(p.id));float w=r.width()/2f,h=r.height()/2f;
- vertex(v,mat,-r.ux()*w,h,-r.uz()*w,0,0,r);vertex(v,mat,-r.ux()*w,-h,-r.uz()*w,0,1,r);vertex(v,mat,r.ux()*w,-h,r.uz()*w,1,1,r);vertex(v,mat,r.ux()*w,h,r.uz()*w,1,0,r);pose.popPose();buffers.endBatch(RenderType.entityCutoutNoCull(p.id));}
+ vertex(v,mat,r.ux()*w,h,r.uz()*w,0,0,r);vertex(v,mat,r.ux()*w,-h,r.uz()*w,0,1,r);vertex(v,mat,-r.ux()*w,-h,-r.uz()*w,1,1,r);vertex(v,mat,-r.ux()*w,h,-r.uz()*w,1,0,r);pose.popPose();buffers.endBatch(RenderType.entityCutoutNoCull(p.id));}
  }
  static void vertex(VertexConsumer v,PoseStack.Pose p,float x,float y,float z,float u,float vv,Geometry.Rect r){v.addVertex(p.pose(),x,y,z).setColor(255,255,255,255).setUv(u,vv).setOverlay(OverlayTexture.NO_OVERLAY).setLight(0xF000F0).setNormal(p,r.nx(),0,r.nz());}
 }

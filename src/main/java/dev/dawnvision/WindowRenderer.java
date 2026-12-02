@@ -1,0 +1,76 @@
+package dev.dawnvision;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.AABB;
+import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.*;
+import java.util.concurrent.*;
+public final class WindowRenderer {
+ private static final Map<String,View> views=new HashMap<>();
+ private static final Map<Integer,int[]> textures=new HashMap<>();
+ private static final Set<Integer> missing=new HashSet<>();
+ private static final ExecutorService pool=Executors.newFixedThreadPool(2,r->{Thread t=new Thread(r,"Dawn Vision raycast");t.setDaemon(true);return t;});
+ private static int requestTick;
+ static final class View {
+  final int w,h;final DynamicTexture texture;final ResourceLocation id;
+  CompletableFuture<int[]> job;long lastFrame=0;boolean ready=false;
+  View(int w,int h){this.w=w;this.h=h;texture=new DynamicTexture(new NativeImage(w,h,false));id=Minecraft.getInstance().getTextureManager().register("dawnvision_window",texture);}
+  void close(){if(job!=null)job.cancel(false);Minecraft.getInstance().getTextureManager().release(id);}
+  void update(){if(job==null||!job.isDone())return;try{int[] p=job.join();NativeImage im=texture.getPixels();if(im==null)return;for(int y=0;y<h;y++)for(int x=0;x<w;x++){int c=p[y*w+x];im.setPixelRGBA(x,y,0xff000000|((c&255)<<16)|(c&0xff00)|((c>>16)&255));}texture.upload();ready=true;}catch(Exception ignored){}finally{job=null;}}
+ }
+ static boolean exists(Model.Surface s,Minecraft m){return m.level!=null&&m.player!=null&&"window".equals(s.kind)&&s.dimension.equals(m.level.dimension().location().toString())&&m.player.distanceToSqr(s.rect.cx(),s.rect.cy(),s.rect.cz())<=28*28&&m.level.getBlockState(new BlockPos(s.rect.x1(),s.rect.y1(),s.rect.z1())).is(DawnVision.WINDOW.get());}
+ static java.util.List<Model.Surface> near(Minecraft m){return ClientState.library.surfaces.stream().filter(s->exists(s,m)).sorted(Comparator.comparingDouble(s->m.player.distanceToSqr(s.rect.cx(),s.rect.cy(),s.rect.cz()))).limit(2).toList();}
+ static void tick(Minecraft m){
+ if(m.level==null||m.player==null){clear();return;}if(requestTick++%20!=0)return;
+ var visible=near(m);Set<String> ids=new HashSet<>(),points=new HashSet<>();
+ for(var s:visible){ids.add(s.id);points.add(s.point);}
+ if(!visible.isEmpty()){var s=visible.get((requestTick/20)%visible.size());Model.Request r=new Model.Request();r.action="view";r.id=s.id;ClientState.send(r);}
+ views.entrySet().removeIf(e->{if(ids.contains(e.getKey()))return false;e.getValue().close();return true;});
+ ClientState.snapshots.keySet().retainAll(points);
+ }
+ static void clear(){views.values().forEach(View::close);views.clear();textures.clear();missing.clear();ClientState.snapshots.clear();}
+ static void sampleTextures(VisionData data,Minecraft m){
+ int budget=12;
+ for(int id:data.colors().keySet()){
+  if(budget<=0)break;if(textures.containsKey(id)||missing.contains(id))continue;budget--;
+  try{var state=Block.stateById(id);var sprite=m.getBlockRenderer().getBlockModel(state).getParticleIcon();var name=sprite.contents().name();
+   var loc=ResourceLocation.fromNamespaceAndPath(name.getNamespace(),"textures/"+name.getPath()+".png");
+   var resource=m.getResourceManager().getResource(loc);if(resource.isEmpty()){missing.add(id);continue;}
+   try(var stream=resource.get().open();NativeImage image=NativeImage.read(stream)){
+    int sw=Math.min(image.getWidth(),sprite.contents().width()),sh=Math.min(image.getHeight(),sprite.contents().height());
+    if(sw<1||sh<1){missing.add(id);continue;}int[] out=new int[256];for(int y=0;y<16;y++)for(int x=0;x<16;x++){int c=image.getPixelRGBA(x*sw/16,y*sh/16);out[y*16+x]=(c&0xff00ff00)|((c&255)<<16)|((c>>16)&255);}
+    textures.put(id,out);
+   }
+  }catch(Exception e){missing.add(id);}
+ }
+ if(textures.size()>2048){textures.clear();missing.clear();}
+ }
+ static void render(Minecraft m,Vec3 camera,PoseStack pose,net.minecraft.client.renderer.culling.Frustum frustum){
+ for(var s:near(m)){
+  Geometry.Rect r=s.rect;double dx=camera.x-r.cx(),dy=camera.y-r.cy(),dz=camera.z-r.cz();double depth=dx*r.nx()+dz*r.nz();if(depth<=.04)continue;
+  if(frustum!=null&&!frustum.isVisible(new AABB(r.x1(),r.y1(),r.z1(),r.x2()+1,r.y2()+1,r.z2()+1)))continue;
+  VisionData data=ClientState.snapshots.get(s.point);if(data==null)continue;Model.Point q=null;for(var p:ClientState.library.points)if(p.id.equals(s.point)){q=p;break;}if(q==null)continue;
+  double ratio=(double)r.width()/r.height();int w=ratio>=1?240:Math.max(48,(int)(180*ratio));int h=ratio>=1?Math.max(48,(int)(240/ratio)):180;
+  View view=views.get(s.id);if(view==null){view=new View(w,h);views.put(s.id,view);}
+  view.update();long now=System.nanoTime();if(view.job==null&&now-view.lastFrame>100_000_000L){
+   sampleTextures(data,m);var tex=Map.copyOf(textures);
+   var projection=new VoxelRay.View(new VoxelRay.V(q.x,q.y,q.z),q.yaw,q.pitch,-dx*r.ux()-dz*r.uz(),dy,depth,r.width(),r.height());
+   view.lastFrame=now;view.job=CompletableFuture.supplyAsync(()->VoxelRay.render(data,projection,w,h,tex),pool);
+  }
+  if(!view.ready)continue;
+  var buffers=m.renderBuffers().bufferSource();var rt=RenderType.entityCutoutNoCull(view.id);var v=buffers.getBuffer(rt);pose.pushPose();pose.translate(r.cx()+r.nx()*.003-camera.x,r.cy()-camera.y,r.cz()+r.nz()*.003-camera.z);
+  var mat=pose.last();float ww=r.width()/2f,hh=r.height()/2f;
+  ClientEvents.vertex(v,mat,r.ux()*ww,hh,r.uz()*ww,0,0,r);
+  ClientEvents.vertex(v,mat,r.ux()*ww,-hh,r.uz()*ww,0,1,r);
+  ClientEvents.vertex(v,mat,-r.ux()*ww,-hh,-r.uz()*ww,1,1,r);
+  ClientEvents.vertex(v,mat,-r.ux()*ww,hh,-r.uz()*ww,1,0,r);
+  pose.popPose();buffers.endBatch(rt);
+ }
+ }
+}

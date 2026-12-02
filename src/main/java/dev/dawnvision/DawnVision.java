@@ -19,6 +19,6 @@ public final class DawnVision {
  public static final net.neoforged.neoforge.registries.DeferredItem<BlockItem> WINDOW_ITEM=ITEMS.registerSimpleBlockItem("virtual_window",WINDOW);
  public static final net.neoforged.neoforge.registries.DeferredItem<BlockItem> LIGHT_ITEM=ITEMS.registerSimpleBlockItem("life_light",LIGHT);
  public static final net.neoforged.neoforge.registries.DeferredItem<Item> TOOL=ITEMS.register("configurator",()->new Item(new Item.Properties().stacksTo(1)));
- public DawnVision(IEventBus bus){BLOCKS.register(bus);ITEMS.register(bus);bus.addListener(Net::register);bus.addListener(this::tabs);NeoForge.EVENT_BUS.addListener(Net::login);NeoForge.EVENT_BUS.addListener(Net::stop);}
+ public DawnVision(IEventBus bus){BLOCKS.register(bus);ITEMS.register(bus);bus.addListener(Net::register);bus.addListener(this::tabs);NeoForge.EVENT_BUS.addListener(Net::login);NeoForge.EVENT_BUS.addListener(Net::stop);NeoForge.EVENT_BUS.addListener(ServerWindows::tick);}
  private void tabs(BuildCreativeModeTabContentsEvent e){if(e.getTabKey()==CreativeModeTabs.FUNCTIONAL_BLOCKS){e.accept(SCREEN_ITEM);e.accept(WINDOW_ITEM);e.accept(LIGHT_ITEM);e.accept(TOOL);}}
 }
