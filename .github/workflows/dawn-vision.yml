@@ -18,6 +18,10 @@ jobs:
         with:
           gradle-version: '8.12.1'
       - run: gradle --no-daemon clean build sourceZip
+      - name: Test full MP4 playback
+        run: |
+          command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          gradle --no-daemon verifyMedia
       - uses: actions/upload-artifact@v4
         with:
           name: DawnVision-jar

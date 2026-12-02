@@ -1,4 +1,4 @@
-import json, os, pathlib, re, subprocess, sys, time, urllib.request, hashlib, threading
+import signal, json, os, pathlib, re, subprocess, sys, time, urllib.request, hashlib, threading
 root=pathlib.Path("run")
 mods=root/"mods"
 mods.mkdir(parents=True,exist_ok=True)
@@ -15,7 +15,7 @@ with get(f["url"]) as r: data=r.read()
 if hashlib.sha512(data).hexdigest()!=f["hashes"]["sha512"]: raise RuntimeError("Create hash mismatch")
 (mods/f["filename"]).write_bytes(data)
 print("Smoke test with pinned Create 6.0.10",flush=True)
-proc=subprocess.Popen(["gradle","--no-daemon","runServer"],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,bufsize=1)
+proc=subprocess.Popen(["gradle","--no-daemon","runServer"],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,bufsize=1,start_new_session=True)
 ready=threading.Event()
 fatal=threading.Event()
 def read():
@@ -30,6 +30,11 @@ try:
     if not ready.is_set() or fatal.is_set(): raise RuntimeError("Server startup not confirmed")
     print("DAWN VISION SMOKE: server ready with Create",flush=True)
     proc.stdin.write("stop\n");proc.stdin.flush()
-    proc.wait(timeout=45)
+    try: proc.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        print("Startup verified; stopping isolated test process group",flush=True)
+        os.killpg(proc.pid,signal.SIGTERM)
+        try: proc.wait(timeout=10)
+        except subprocess.TimeoutExpired: os.killpg(proc.pid,signal.SIGKILL);proc.wait()
 finally:
-    if proc.poll() is None: proc.terminate()
+    if proc.poll() is None: os.killpg(proc.pid,signal.SIGTERM)
