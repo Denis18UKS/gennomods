@@ -53,6 +53,14 @@ public class VisionSelfTest {
  MediaLibrary.remove(libDir,"clip.mp4",lib);require(!java.nio.file.Files.exists(clip),"local media removed");
  }finally{java.nio.file.Files.deleteIfExists(libDir.resolve("clip.mp4"));java.nio.file.Files.delete(libDir);}
  System.out.println("Dawn Vision: compact corner geometry and safe media deletion passed");
+ for(int h=180;h<=800;h++){
+ for(int[] layout:new int[][]{{140,h-29},{166,h-29},{142,h-74},{116,h-88}}){
+ int rows=DevLayout.rows(layout[0],layout[1],12);
+ require(rows==0||layout[0]+(rows-1)*DevLayout.ROW+DevLayout.BUTTON<=layout[1],"list never overlaps footer");
+ require(DevLayout.clampPage(999,25,rows)<DevLayout.pageCount(25,rows),"page clamped");
+ }}
+ require(DevLayout.rows(140,242,12)==4,"small GUI fits four rows");
+ System.out.println("Dawn Vision: adaptive GUI pagination layout passed");
  System.out.println("Light schedule sample: morning="+morningOn+" day="+dayOn+" evening="+eveningOn+" night="+nightOn);
  System.out.println("Dawn Vision: snapshot codec, raycast, parallax, texture, schedule and geometry passed");
  }
