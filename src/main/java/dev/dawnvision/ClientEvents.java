@@ -53,6 +53,7 @@ public final class ClientEvents {
  var gain=BroadcastGroups.audioGains(candidate,media);
  for(var e:gain.entrySet())players.get(keys.get(e.getKey())).decoder.volume(e.getValue());
  }
+ static void releaseMedia(String name){if(MediaLibrary.inUse(ClientState.library,name))return;players.entrySet().removeIf(e->{if(!name.equals(e.getKey().media))return false;e.getValue().close();return true;});}
  static void clear(){players.values().forEach(Player::close);players.clear();}
  @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut e){clear();WindowRenderer.clear();ClientState.library=new Model.Library();a=null;b=null;}
  @SubscribeEvent public static void render(RenderLevelStageEvent e){

@@ -35,7 +35,7 @@ public final class DevScreen extends Screen{
  search=new EditBox(font,x,y+76,308,20,Component.literal("Поиск"));search.setMaxLength(100);search.setValue(query);search.setResponder(v->{query=v;page=0;});addRenderableWidget(search);
  int rows=Math.max(1,Math.min(5,(height-y-168)/22));
  if(mode==1&&tab==0){button("Сохранить мою позицию и взгляд",x,y+100,308,()->send("point"));list(x,y+124,rows,points(),true);button("Удалить точку",x,height-25,150,()->{Model.Request r=new Model.Request();r.action="deletePoint";r.id=point;ClientState.send(r);});}
- else if(mode==1){button("Импорт MP4 с компьютера",x,y+100,308,this::importVideo);list(x,y+124,rows,videos(),false);}
+ else if(mode==1){button("Импорт MP4 с компьютера",x,y+100,308,this::importVideo);list(x,y+124,Math.max(1,Math.min(rows,(height-y-149)/22)),videos(),false);button("Удалить выбранное видео",x,height-23,308,this::confirmDeleteVideo);}
  else{list(x,y+100,rows,surfaces(),false);if(tab==1){button("Выбрать видео",x,height-68,100,()->{mode=1;rebuild();});button("Старт",x+104,height-68,64,()->send("play"));button("Пауза",x+172,height-68,64,()->send("pause"));button("Стоп",x+240,height-68,68,()->send("stop"));button("Продолжить",x,height-45,100,()->send("resume"));button("Повтор: "+(loop?"да":"нет"),x+104,height-45,100,()->{loop=!loop;rebuild();});}
  button("Переименовать",x,height-23,150,()->send("rename"));button("Удалить (2 клика)",x+154,height-23,154,()->{if(status.equals("Удалить "+chosen+"?")){send("delete");status="Запрос удаления отправлен";}else status="Удалить "+chosen+"?";});}
  }
@@ -71,11 +71,20 @@ public final class DevScreen extends Screen{
  record Entry(String id,String label){}
  List<Entry> points(){return ClientState.library.points.stream().map(p->new Entry(p.id,p.name+" ["+p.dimension+"]")).toList();}
  List<Entry> surfaces(){return ClientState.library.surfaces.stream().filter(a->a.kind.equals(tab==0?"window":"tv")).map(a->new Entry(a.id,a.name+" "+a.rect.width()+"×"+a.rect.height()+(a.playing?" • эфир":""))).toList();}
- List<Entry> videos(){try{Files.createDirectories(ClientEvents.mediaDir());try(var s=Files.list(ClientEvents.mediaDir())){return s.filter(p->p.getFileName().toString().endsWith(".mp4")).sorted().map(p->new Entry(p.getFileName().toString(),p.getFileName().toString())).toList();}}catch(Exception e){return List.of();}}
+ List<Entry> videos(){try{Files.createDirectories(ClientEvents.mediaDir());try(var s=Files.list(ClientEvents.mediaDir())){return s.filter(p->Files.isRegularFile(p,LinkOption.NOFOLLOW_LINKS)&&p.getFileName().toString().endsWith(".mp4")).sorted().map(p->new Entry(p.getFileName().toString(),p.getFileName().toString())).toList();}}catch(Exception e){return List.of();}}
  void list(int x,int y,int rows,List<Entry> all,boolean isPoint){
  List<Entry> filtered=all.stream().filter(e->(e.label+" "+e.id).toLowerCase(Locale.ROOT).contains(query.toLowerCase(Locale.ROOT))).toList();
  for(int i=0;i<rows&&page*rows+i<filtered.size();i++){Entry e=filtered.get(page*rows+i);String selected=isPoint?point:mode==1?media:chosen;button((e.id.equals(selected)?"▶ ":"")+e.label,x,y+i*22,308,()->{if(isPoint)point=e.id;else if(mode==1)media=e.id;else chosen=e.id;rebuild();});}
  button("◀",x+210,y-24,28,()->{page=Math.max(0,page-1);rebuild();});button("▶",x+240,y-24,28,()->{if((page+1)*rows<filtered.size())page++;rebuild();});button("↻",x+270,y-24,38,this::rebuild);
+ }
+ void confirmDeleteVideo(){
+ if(media.isBlank()){status="Выберите видео";return;}
+ final String selected=media;
+ if(MediaLibrary.inUse(ClientState.library,selected)){status="Сначала остановите трансляции этого видео";return;}
+ minecraft.setScreen(new net.minecraft.client.gui.screens.ConfirmScreen(ok->{
+  if(ok)try{ClientEvents.releaseMedia(selected);MediaLibrary.remove(ClientEvents.mediaDir(),selected,ClientState.library);if(media.equals(selected))media="";page=0;status="Видео удалено: "+selected;}catch(Exception ex){status=ex.getMessage();}
+  minecraft.setScreen(this);
+ },Component.literal("Удалить видео из библиотеки?"),Component.literal(selected+" — удаляется только импортированная копия.")));
  }
  void importVideo(){try{String path=TinyFileDialogs.tinyfd_openFileDialog("Выберите MP4","",null,"MP4",false);if(path==null)return;Path src=Path.of(path);if(!src.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".mp4"))throw new IllegalArgumentException("Только MP4");Files.createDirectories(ClientEvents.mediaDir());String target=src.getFileName().toString().replaceAll("[^a-zA-Z0-9_.-]","_");if(target.length()>100||!target.matches("[a-zA-Z0-9_-]+\\.mp4"))target=UUID.randomUUID()+".mp4";Path dst=ClientEvents.mediaDir().resolve(target);if(Files.exists(dst)) {target=UUID.randomUUID()+".mp4";dst=ClientEvents.mediaDir().resolve(target);}Files.copy(src,dst);media=target;status="Импорт: "+target;rebuild();}catch(Exception e){status=e.getMessage();}}
  static int[] pos(net.minecraft.core.BlockPos p){return new int[]{p.getX(),p.getY(),p.getZ()};}

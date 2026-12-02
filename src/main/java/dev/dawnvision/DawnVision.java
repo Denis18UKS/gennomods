@@ -15,7 +15,7 @@ public final class DawnVision {
  public static final net.neoforged.neoforge.registries.DeferredBlock<Block> SCREEN=BLOCKS.register("broadcast_screen",()->new Block(BlockBehaviour.Properties.of().strength(2)));
  public static final net.neoforged.neoforge.registries.DeferredBlock<Block> WINDOW=BLOCKS.register("virtual_window",()->new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS).strength(2).noOcclusion()));
  public static final net.neoforged.neoforge.registries.DeferredBlock<LifeLight> LIGHT=BLOCKS.register("life_light",()->new LifeLight(BlockBehaviour.Properties.of().strength(1)));
- public static final net.neoforged.neoforge.registries.DeferredBlock<CornerLight> CORNER=BLOCKS.register("corner_life_light",()->new CornerLight(BlockBehaviour.Properties.of().strength(1)));
+ public static final net.neoforged.neoforge.registries.DeferredBlock<CornerLight> CORNER=BLOCKS.register("corner_life_light",()->new CornerLight(BlockBehaviour.Properties.of().strength(1).noOcclusion()));
  public static final net.neoforged.neoforge.registries.DeferredItem<BlockItem> CORNER_ITEM=ITEMS.registerSimpleBlockItem("corner_life_light",CORNER);
  public static final net.neoforged.neoforge.registries.DeferredItem<BlockItem> SCREEN_ITEM=ITEMS.registerSimpleBlockItem("broadcast_screen",SCREEN);
  public static final net.neoforged.neoforge.registries.DeferredItem<BlockItem> WINDOW_ITEM=ITEMS.registerSimpleBlockItem("virtual_window",WINDOW);

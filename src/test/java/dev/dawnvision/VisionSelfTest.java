@@ -41,6 +41,18 @@ public class VisionSelfTest {
  require(Math.abs(TvVolume.combined(.8f,.5f,.5f)-.2f)<.0001f,"volume multiplication");
  java.nio.file.Path cfg=java.nio.file.Files.createTempDirectory("dawn-tv-volume");try{var p=cfg.resolve("volume.txt");TvVolume.write(p,.37f);require(Math.abs(TvVolume.read(p)-.37f)<.0001f,"volume persisted");java.nio.file.Files.delete(p);}finally{java.nio.file.Files.delete(cfg);}
  System.out.println("Dawn Vision: TV volume, master mute and saved preference passed");
+ Set<CornerGeometry.Cell> compact=new HashSet<>(),legacy=new HashSet<>();
+ for(int i=0;i<18;i++){if(CornerGeometry.used(i,true))require(compact.add(CornerGeometry.cell(i,true)),"compact unique position");legacy.add(CornerGeometry.cell(i,false));}
+ require(compact.size()==15&&legacy.size()==18,"compact and legacy size");
+ for(int v=-1;v<=1;v++)for(int u=0;u<3;u++){require(compact.contains(new CornerGeometry.Cell(u,v,0)),"first full face");require(compact.contains(new CornerGeometry.Cell(0,v,u)),"second full face");}
+ java.nio.file.Path libDir=java.nio.file.Files.createTempDirectory("dawn-media-library");
+ try{var clip=libDir.resolve("clip.mp4");java.nio.file.Files.writeString(clip,"test");
+ var lib=new Model.Library();var tv=new Model.Surface();tv.kind="tv";tv.media="clip.mp4";tv.playing=true;lib.surfaces.add(tv);
+ boolean denied=false;try{MediaLibrary.remove(libDir,"clip.mp4",lib);}catch(java.io.IOException expected){denied=true;}require(denied&&java.nio.file.Files.exists(clip),"active video protected");
+ tv.playing=false;denied=false;try{MediaLibrary.remove(libDir,"../clip.mp4",lib);}catch(java.io.IOException expected){denied=true;}require(denied,"path traversal rejected");
+ MediaLibrary.remove(libDir,"clip.mp4",lib);require(!java.nio.file.Files.exists(clip),"local media removed");
+ }finally{java.nio.file.Files.deleteIfExists(libDir.resolve("clip.mp4"));java.nio.file.Files.delete(libDir);}
+ System.out.println("Dawn Vision: compact corner geometry and safe media deletion passed");
  System.out.println("Light schedule sample: morning="+morningOn+" day="+dayOn+" evening="+eveningOn+" night="+nightOn);
  System.out.println("Dawn Vision: snapshot codec, raycast, parallax, texture, schedule and geometry passed");
  }

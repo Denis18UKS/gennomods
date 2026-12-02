@@ -1,0 +1,1 @@
+{"parent":"minecraft:block/block","ambientocclusion":false,"textures":{"particle":"dawnvision:block/life_panel_off","all":"dawnvision:block/life_panel_off"},"elements":[{"from":[0,0,0],"to":[16,16,2],"faces":{"north":{"texture":"#all"},"east":{"texture":"#all"},"south":{"texture":"#all"},"west":{"texture":"#all"},"up":{"texture":"#all"},"down":{"texture":"#all"}}}]}
