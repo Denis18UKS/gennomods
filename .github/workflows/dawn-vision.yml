@@ -28,3 +28,6 @@ jobs:
           name: DawnVision-source
           path: build/distributions/*.zip
           if-no-files-found: error
+      - name: Startup smoke test (NeoForge + Create 6.0.10)
+        timeout-minutes: 7
+        run: python3 ci/smoke.py

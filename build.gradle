@@ -1,16 +1,16 @@
 plugins { id 'java'; id 'net.neoforged.moddev' version '2.0.148' }
 group = 'dev.dawnvision'
-version = '0.1.2-alpha'
+version = '0.1.3-alpha'
 base { archivesName = 'DawnVision-1.21.1-neoforge' }
 java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
 neoForge {
  version = '21.1.250'
- runs { client { client() }; server { server(); programArgument '--nogui' } }
+ runs { client { client() }; server { server(); programArgument '--nogui'; gameDirectory = file('run') } }
  mods { dawnvision { sourceSet sourceSets.main } }
 }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 tasks.register('sourceZip', Zip) {
- archiveFileName = 'DawnVision-0.1.2-alpha-SOURCE.zip'
+ archiveFileName = 'DawnVision-0.1.3-alpha-SOURCE.zip'
  destinationDirectory = layout.buildDirectory.dir('distributions')
  from projectDir
  exclude 'build/**', '.gradle/**', '.git/**', 'run/**', 'runs/**'
