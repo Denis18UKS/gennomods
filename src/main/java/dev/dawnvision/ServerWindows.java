@@ -50,7 +50,7 @@ public final class ServerWindows {
   if(!p.serverLevel().getBlockState(new BlockPos(a.rect.x1(),a.rect.y1(),a.rect.z1())).is(DawnVision.WINDOW.get()))return;
   Model.Point q=null;for(var v:l.points)if(v.id.equals(a.point)){q=v;break;}if(q==null)return;
   int tick=p.getServer().getTickCount();int last=requests.getOrDefault(p.getUUID(),-1000);if(tick-last<4)return;requests.put(p.getUUID(),tick);
-  Watch w=watches.get(q.id);if(w==null){if(watches.size()>=3return;w=new Watch(q);watches.put(q.id,w);}
+  Watch w=watches.get(q.id);if(w==null){if(watches.size()>=3)return;w=new Watch(q);watches.put(q.id,w);}
   boolean fresh=!w.viewers.containsKey(p.getUUID());w.viewers.put(p.getUUID(),tick);
   if(fresh&&w.latest!=null)PacketDistributor.sendToPlayer(p,new Net.Snapshot(q.id,w.latest));
  }
