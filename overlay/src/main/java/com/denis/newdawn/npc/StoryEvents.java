@@ -20,11 +20,12 @@ public final class StoryEvents {
  if(!ACTIVE.add(key))return d.state(npc,p.getUUID());
  try {var s=d.react(npc,p.getUUID(),event);var ctx=new Context(p,npc,event);
  for(var listener:List.copyOf(LISTENERS))listener.accept(ctx);
- StoryScenario.run(ctx,StoryProgress.get(p.serverLevel()).scenario(npc));return s;
+ StoryScenario.run(ctx,StoryProgress.get(p.serverLevel()).scenario(npc));if(!event.equals("npc.interact"))DialogueRuntime.trigger(p,npc,event);return s;
  } finally {ACTIVE.remove(key);}
  }
  public static void interact(ServerPlayer p,String npc){
- var s=emit(p,npc,"npc.interact");
+ if(DialogueRuntime.active(p))return;
+ var s=emit(p,npc,"npc.interact");if(DialogueRuntime.trigger(p,npc,"npc.interact"))return;
  for(String key:List.of("dialog."+npc+"."+((s.attitude()>=70)?"friendly":(s.attitude()<30?"hostile":"neutral")),"dialog."+npc+".default")){
   var found=StoryWindowSavedData.get(p.serverLevel()).findByName(key);if(found.isPresent()){NewDawnNetwork.showStoryWindow(p,found.get());break;}
  }

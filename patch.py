@@ -41,3 +41,31 @@ replace(j/"client/ClientFirstJoinReady.java","if(mc.player==null ||","if(ClientS
 replace(j/"client/ClientFirstJoinReady.java","if(!mc.level.hasChunkAt(mc.player.blockPosition().offset(x*16,0,z*16)))","if(!mc.level.hasChunkAt(mc.player.blockPosition().offset(x*16,0,z*16)) || !mc.levelRenderer.isSectionCompiled(mc.player.blockPosition().offset(x*16,0,z*16)))")
 replace(j/"network/NewDawnNetwork.java","if (!payload.windowId().equals(ACTIVE_CHOICES.remove(player))) return;","if (!payload.windowId().equals(ACTIVE_CHOICES.get(player))) return;\n        ACTIVE_CHOICES.remove(player);")
 replace(j/"network/NewDawnNetwork.java","if (context.player() instanceof ServerPlayer player) sendStoryWindowLibrary(player, payload.selectedId(), \"\");","if (context.player() instanceof ServerPlayer player && com.denis.newdawn.npc.NpcNetwork.isAuthor(player)) sendStoryWindowLibrary(player, payload.selectedId(), \"\");")
+
+# Beta 2 tools and checkpoint support, preserve previous data format.
+replace(p/"gradle.properties","mod_version=1.5.0-beta.1","mod_version=1.5.0-beta.2")
+replace(p/"src/main/resources/META-INF/neoforge.mods.toml",'version="1.5.0-beta.1"','version="1.5.0-beta.2"')
+replace(j/"NewDawn.java","    public static final Supplier<CreativeModeTab> NEW_DAWN_TAB",'''    public static final Supplier<com.denis.newdawn.item.DirectorTool> NPC_TOOL = ITEMS.register("npc_tool", () -> new com.denis.newdawn.item.DirectorTool(new Item.Properties().stacksTo(1),"npc"));
+    public static final Supplier<com.denis.newdawn.item.DirectorTool> DIALOGUE_TOOL = ITEMS.register("dialogue_tool", () -> new com.denis.newdawn.item.DirectorTool(new Item.Properties().stacksTo(1),"dialog"));
+    public static final Supplier<com.denis.newdawn.item.DirectorTool> SAVE_CARD = ITEMS.register("save_card", () -> new com.denis.newdawn.item.DirectorTool(new Item.Properties().stacksTo(1),"save"));
+    public static final Supplier<CreativeModeTab> NEW_DAWN_TAB''')
+replace(j/"NewDawn.java","                output.accept(STORY_WINDOW_TUNER.get());","                output.accept(STORY_WINDOW_TUNER.get());\n                output.accept(NPC_TOOL.get());\n                output.accept(DIALOGUE_TOOL.get());\n                output.accept(SAVE_CARD.get());")
+replace(j/"network/NewDawnNetwork.java",'PROTOCOL_VERSION = "10"','PROTOCOL_VERSION = "11"')
+replace(j/"network/NewDawnNetwork.java","        com.denis.newdawn.resource.StoryAssets.register(registrar);","        com.denis.newdawn.resource.StoryAssets.register(registrar);\n        com.denis.newdawn.npc.DirectorNetwork.register(registrar);")
+replace(j/"firstjoin/FirstJoinSavedData.java","    private void load(CompoundTag root)",'''    public void restoreCompletion(CompoundTag root) {
+        ListTag players=root.getList("Players",Tag.TAG_COMPOUND);
+        for(int i=0;i<players.size();i++){var v=players.getCompound(i);String name=v.getString("Name");if(config.matchesPlayer(name)){config=config.reset(name);if(v.getBoolean("Completed"))config=config.complete(name);}}
+        setDirty();
+    }
+    private void load(CompoundTag root)''')
+replace(j/"portal/PortalCommandRuntime.java","    private PortalCommandRuntime() {}","    private PortalCommandRuntime() {}\n    public static void cancelAll(MinecraftServer server){PENDING.remove(server);}")
+replace(j/"npc/RelationshipSavedData.java","    @Override public CompoundTag save","    public void restoreStates(CompoundTag root,HolderLookup.Provider p){var saved=new RelationshipSavedData(root,p);states.clear();states.putAll(saved.states);enabled=saved.enabled;setDirty();}\n    @Override public CompoundTag save")
+import json
+for lang,labels in [("ru_ru",["DEV — Управление персонажами","DEV — Привязка диалогов","Карточка сохранений"]),("en_us",["DEV — NPC manager","DEV — Dialogue binding","Save card"])]:
+ path=p/"src/main/resources/assets/newdawn/lang"/(lang+".json")
+ data=json.loads(path.read_text())
+ for key,label in zip(["npc_tool","dialogue_tool","save_card"],labels):data["item.newdawn."+key]=label
+ path.write_text(json.dumps(data,ensure_ascii=False,indent=2))
+for key,texture in [("npc_tool","minecraft:item/compass"),("dialogue_tool","minecraft:item/writable_book"),("save_card","minecraft:item/paper")]:
+ path=p/"src/main/resources/assets/newdawn/models/item"/(key+".json")
+ path.write_text(json.dumps({"parent":"minecraft:item/generated","textures":{"layer0":texture}}))
