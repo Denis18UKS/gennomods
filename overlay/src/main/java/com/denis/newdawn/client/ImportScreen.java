@@ -15,7 +15,7 @@ public final class ImportScreen extends Screen{
  private static final String[] NPC_LABEL={"Скины PNG","Модели GEO.JSON","Анимации JSON"};
  public ImportScreen(Screen p,String cat,boolean snd){super(Component.literal("Импорт ресурсов"));parent=p;category=cat;sound=snd;}
  private Button button(String t,int x,int y,int w,Runnable r){return addRenderableWidget(Button.builder(Component.literal(t),b->r.run()).bounds(x,y,w,20).build());}
- private List<String> categories(){if(!sound)return List.of(NPC);return Arrays.stream(StoryResourceLibrary.SOUND_CATEGORIES).map(s->"sounds/"+s).toList();}
+ private List<String> categories(){if(!sound)return List.of(NPC);return StoryResourceLibrary.SOUND_CATEGORIES.stream().map(s->"sounds/"+s).toList();}
  private void cycle(){source=path.getValue();var c=categories();category=c.get((Math.max(0,c.indexOf(category))+1)%c.size());clearWidgets();init();}
  private String suffix(){return category.startsWith("sounds/")?".ogg":category.endsWith("skins")?".png":category.endsWith("models")?".geo.json":".animation.json";}
  private String clean(String name){return name.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_.-]","_").replaceAll("\\.\\.+","_");}

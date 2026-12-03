@@ -59,7 +59,7 @@ public final class NpcNetwork{
  case "route_editor"->{route(p,n);return;}
  case "save_route"->{var r=decodeRoute(v.json);n.setRoute(r.points(),r.loop());n.patrol(r.running());route(p,n);return;}
  case "route_record"->{com.denis.newdawn.item.RouteRecorder.select(p,n);return;}
- case "preview_route"->{for(var point:n.route())p.serverLevel().sendParticles(p,net.minecraft.core.particles.ParticleTypes.END_ROD,false,point.getX()+.5,point.getY()+.8,point.getZ()+.5,12,.2,.3,.2,0.01);return;}
+ case "preview_route"->{var pts=n.route();for(int i=1;i<pts.size();i++){var a=pts.get(i-1);var b=pts.get(i);int steps=Math.min(32,Math.max(1,(int)Math.sqrt(a.distSqr(b))));for(int j=1;j<steps;j++){double q=(double)j/steps;p.serverLevel().sendParticles(p,net.minecraft.core.particles.ParticleTypes.END_ROD,false,a.getX()+.5+(b.getX()-a.getX())*q,a.getY()+.5+(b.getY()-a.getY())*q,a.getZ()+.5+(b.getZ()-a.getZ())*q,1,0,0,0,0);}}for(var point:pts)p.serverLevel().sendParticles(p,net.minecraft.core.particles.ParticleTypes.END_ROD,false,point.getX()+.5,point.getY()+.8,point.getZ()+.5,12,.2,.3,.2,0.01);return;}
  case "point"->n.addPoint(p.blockPosition());
  case "clear"->n.clearRoute();
  case "patrol"->n.patrol(true);

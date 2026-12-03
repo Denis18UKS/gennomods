@@ -26,7 +26,7 @@ public final class NpcAssetPack {
   Files.writeString(root.resolve("pack.mcmeta"),"{\"pack\":{\"pack_format\":34,\"description\":\"NewDawn local assets\"}}");
   String[][] categories={{"skins",".png","textures/custom"},{"models",".geo.json","geo/custom"},{"animations",".animation.json","animations/custom"}};
   for(String[] c:categories){Path dest=root.resolve("assets/newdawn").resolve(c[2]);Files.createDirectories(dest);try(var stream=Files.walk(dest)){for(Path p:stream.sorted(Comparator.reverseOrder()).toList())if(!p.equals(dest))Files.deleteIfExists(p);}
-   for(String file:files(c[0],c[1],"")){Path source=base().resolve("npc").resolve(c[0]).resolve(file);if(Files.size(source)>4*1024*1024)continue;Path target=dest.resolve(file);Files.createDirectories(target.getParent());Files.copy(source,target,StandardCopyOption.REPLACE_EXISTING);}
+   for(String file:files(c[0],c[1],"")){Path source=base().resolve("npc").resolve(c[0]).resolve(file);if(!Files.isRegularFile(source,LinkOption.NOFOLLOW_LINKS)||Files.size(source)>4*1024*1024)continue;Path target=dest.resolve(file);Files.createDirectories(target.getParent());Files.copy(source,target,StandardCopyOption.REPLACE_EXISTING);}
   }
   Path assets=root.resolve("assets/newdawn"),sounds=assets.resolve("sounds/story");
   Files.createDirectories(sounds);try(var stream=Files.walk(sounds)){for(Path p:stream.sorted(Comparator.reverseOrder()).toList())if(!p.equals(sounds))Files.deleteIfExists(p);}
