@@ -21,3 +21,9 @@ for name,rows in sprites.items():
  png=b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",struct.pack(">IIBBBBB",16,16,8,6,0,0,0))+chunk(b"IDAT",zlib.compress(raw))+chunk(b"IEND",b"")
  dest=a/"textures/item"/(name+".png");dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(png)
  (a/"models/item"/(name+".json")).write_text(json.dumps({"parent":"minecraft:item/generated","textures":{"layer0":"newdawn:item/"+name}}))
+
+j=p/"src/main/java/com/denis/newdawn"
+network=j/"network/NewDawnNetwork.java"
+s=network.read_text().replace('PROTOCOL_VERSION = "11"','PROTOCOL_VERSION = "12"')
+assert "com.denis.newdawn.resource.StoryAssets.register(registrar);" in s
+network.write_text(s.replace("com.denis.newdawn.resource.StoryAssets.register(registrar);","com.denis.newdawn.resource.StoryAssets.register(registrar);\n        com.denis.newdawn.resource.ResourceImport.register(registrar);"))

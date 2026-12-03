@@ -15,7 +15,7 @@ public final class NpcNetwork{
  private static final Gson GSON=new Gson();
  public record Data(String operation,int entity,String json) implements CustomPacketPayload{
  public static final Type<Data> TYPE=new Type<>(ResourceLocation.fromNamespaceAndPath("newdawn","npc_editor"));
- public static final StreamCodec<RegistryFriendlyByteBuf,Data> CODEC=StreamCodec.of((b,p)->{b.writeUtf(p.operation,32);b.writeVarInt(p.entity);b.writeUtf(p.json,24000);},b->new Data(b.readUtf(32),b.readVarInt(),b.readUtf(24000)));
+ public static final StreamCodec<RegistryFriendlyByteBuf,Data> CODEC=StreamCodec.of((b,p)->{b.writeUtf(p.operation,32);b.writeVarInt(p.entity);b.writeUtf(p.json,48000);},b->new Data(b.readUtf(32),b.readVarInt(),b.readUtf(48000)));
  public Type<? extends CustomPacketPayload> type(){return TYPE;}
  }
  public record Entry(int entity,String id,String name){}
