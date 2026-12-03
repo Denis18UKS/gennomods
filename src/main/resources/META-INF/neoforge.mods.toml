@@ -3,7 +3,7 @@ loaderVersion="[4,)"
 license="All Rights Reserved"
 [[mods]]
 modId="dawnvision"
-version="0.1.10-alpha"
+version="0.1.11-alpha"
 displayName="Dawn Vision"
 description='''Виртуальные окна, телевещание и имитация жизни города.'''
 [[dependencies.dawnvision]]

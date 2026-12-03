@@ -5,5 +5,10 @@
   "item.dawnvision.configurator": "Dev-конфигуратор",
   "itemGroup.dawnvision.main": "Dawn Vision",
   "block.dawnvision.corner_life_light": "Угловой имитатор жизни 3×3",
-  "options.dawnvision.television": "Телевизор"
+  "options.dawnvision.television": "Телевизор",
+  "itemGroup.dawnvision.sig": "СИГ",
+  "block.dawnvision.sig_sign": "Вывеска СИГ (11l×6h)",
+  "block.dawnvision.sig_banner": "Настенный баннер СИГ",
+  "block.dawnvision.sig_flag": "Флаг СИГ на стойке",
+  "item.dawnvision.sig_badge": "Значок СИГ"
 }

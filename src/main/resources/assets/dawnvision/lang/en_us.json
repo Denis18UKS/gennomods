@@ -5,5 +5,10 @@
   "item.dawnvision.configurator": "Dev Configurator",
   "itemGroup.dawnvision.main": "Dawn Vision",
   "block.dawnvision.corner_life_light": "Corner life light 3×3",
-  "options.dawnvision.television": "Television"
+  "options.dawnvision.television": "Television",
+  "itemGroup.dawnvision.sig": "SIG",
+  "block.dawnvision.sig_sign": "SIG sign (11×6)",
+  "block.dawnvision.sig_banner": "SIG wall banner",
+  "block.dawnvision.sig_flag": "SIG standing flag",
+  "item.dawnvision.sig_badge": "SIG badge"
 }

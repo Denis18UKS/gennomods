@@ -1,3 +1,5 @@
+0.1.11-alpha — SIG creative tab, 11x6 wall sign, badge, 1x2 wall banner and standing flag. Original emblem texture; multiblock placement validation and cleanup.
+
 0.1.10-alpha
 - Исправлена проекция виртуального окна: сохранённая позиция как глаз наблюдателя.
 - Реальные baked quads, UV граней, прозрачность, приближённое освещение; запасной рендер для неподдерживаемых моделей.

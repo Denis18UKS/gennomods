@@ -21,5 +21,12 @@ public final class DawnVision {
  public static final net.neoforged.neoforge.registries.DeferredItem<BlockItem> WINDOW_ITEM=ITEMS.registerSimpleBlockItem("virtual_window",WINDOW);
  public static final net.neoforged.neoforge.registries.DeferredItem<BlockItem> LIGHT_ITEM=ITEMS.registerSimpleBlockItem("life_light",LIGHT);
  public static final net.neoforged.neoforge.registries.DeferredItem<Item> TOOL=ITEMS.register("configurator",()->new Item(new Item.Properties().stacksTo(1)));
+ public static final net.neoforged.neoforge.registries.DeferredBlock<SigPanel> SIG_SIGN=BLOCKS.register("sig_sign",()->new SigPanel(BlockBehaviour.Properties.of().strength(2).noOcclusion(),11,6,false));
+ public static final net.neoforged.neoforge.registries.DeferredBlock<SigPanel> SIG_BANNER=BLOCKS.register("sig_banner",()->new SigPanel(BlockBehaviour.Properties.of().strength(0.7f).noOcclusion(),1,2,false));
+ public static final net.neoforged.neoforge.registries.DeferredBlock<SigPanel> SIG_FLAG=BLOCKS.register("sig_flag",()->new SigPanel(BlockBehaviour.Properties.of().strength(0.7f).noOcclusion(),1,2,true));
+ public static final net.neoforged.neoforge.registries.DeferredItem<BlockItem> SIG_SIGN_ITEM=ITEMS.registerSimpleBlockItem("sig_sign",SIG_SIGN);
+ public static final net.neoforged.neoforge.registries.DeferredItem<BlockItem> SIG_BANNER_ITEM=ITEMS.registerSimpleBlockItem("sig_banner",SIG_BANNER);
+ public static final net.neoforged.neoforge.registries.DeferredItem<BlockItem> SIG_FLAG_ITEM=ITEMS.registerSimpleBlockItem("sig_flag",SIG_FLAG);
+ public static final net.neoforged.neoforge.registries.DeferredItem<Item> SIG_BADGE=ITEMS.register("sig_badge",()->new Item(new Item.Properties()));
  public DawnVision(IEventBus bus){BLOCKS.register(bus);ITEMS.register(bus);VisionTabs.register(bus);bus.addListener(Net::register);NeoForge.EVENT_BUS.addListener(Net::login);NeoForge.EVENT_BUS.addListener(Net::stop);NeoForge.EVENT_BUS.addListener(ServerWindows::tick);}
 }

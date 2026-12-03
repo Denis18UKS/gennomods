@@ -1,0 +1,92 @@
+import java.awt.Color
+import java.awt.RenderingHints
+import java.awt.image.BufferedImage
+import javax.imageio.ImageIO
+import groovy.json.JsonOutput
+
+def sigAssets = layout.buildDirectory.dir('generated/sig-assets')
+tasks.register('generateSigAssets') {
+ inputs.file('sig-logo.b64')
+ inputs.file('sig-assets.gradle')
+ outputs.dir(sigAssets)
+ doLast {
+  File root = new File(sigAssets.get().asFile,'assets/dawnvision')
+  def writeJson = { String path, Object obj ->
+   File file = new File(root,path); file.parentFile.mkdirs(); file.text=JsonOutput.toJson(obj)
+  }
+  def png = { String path, BufferedImage image ->
+   File file = new File(root,path); file.parentFile.mkdirs(); ImageIO.write(image,'png',file)
+  }
+  def raw = ImageIO.read(new ByteArrayInputStream(project.file('sig-logo.b64').text.trim().decodeBase64()))
+  assert raw != null
+  // Crop transparent margins using opacity threshold, preserving the original emblem.
+  int minX=raw.width,minY=raw.height,maxX=-1,maxY=-1
+  for(int y=0;y<raw.height;y++) for(int x=0;x<raw.width;x++) {
+   if ((raw.getRGB(x,y) >>> 24)>90) { minX=Math.min(minX,x); minY=Math.min(minY,y); maxX=Math.max(maxX,x); maxY=Math.max(maxY,y) }
+  }
+  assert maxX>=minX
+  def logo=raw.getSubimage(minX,minY,maxX-minX+1,maxY-minY+1)
+  def makeImage = { int w,int h -> new BufferedImage(w,h,BufferedImage.TYPE_INT_ARGB) }
+  def drawLogo = { g,int x,int y,int w,int h ->
+   double scale=Math.min(w/(double)logo.width,h/(double)logo.height)
+   int dw=Math.max(1,(int)Math.round(logo.width*scale)),dh=Math.max(1,(int)Math.round(logo.height*scale))
+   g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR)
+   g.drawImage(logo,x+(int)((w-dw)/2),y+(int)((h-dh)/2),dw,dh,null)
+  }
+  def background = { int w,int h,boolean flag ->
+   def image=makeImage(w,h);def g=image.createGraphics()
+   g.setColor(new Color(0x101d30));g.fillRect(0,0,w,h)
+   g.setColor(new Color(0x263e53));g.fillRect(1,1,w-2,h-2)
+   g.setColor(new Color(0x14263c));g.fillRect(3,3,w-6,h-6)
+   g.setColor(new Color(0x388ba9));g.fillRect(3,3,w-6,1);g.fillRect(3,h-4,w-6,1)
+   if(flag){g.setColor(new Color(0x256789));g.fillRect(4,5,w-8,3);g.fillRect(4,h-8,w-8,3)}
+   drawLogo(g,5,5,w-10,h-10)
+   g.dispose();image
+  }
+  def badge=makeImage(32,32);def bg=badge.createGraphics();drawLogo(bg,0,0,32,32);bg.dispose();png('textures/item/sig_badge.png',badge)
+  def metal=makeImage(16,16);def mg=metal.createGraphics();mg.setColor(new Color(0x233141));mg.fillRect(0,0,16,16);mg.setColor(new Color(0x536d82));mg.fillRect(0,0,16,2);mg.dispose();png('textures/block/sig_metal.png',metal)
+  def sideFaces = { String texture -> ['north','south','west','east','up','down'].collectEntries{[(it):[texture:texture]]} }
+  def generate = { String n,int w,int h,boolean stand ->
+   def full=background(w*32,h*32,n!='sig_sign')
+   def icon=makeImage(32,32);def ig=icon.createGraphics()
+   ig.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR)
+   if(stand){ig.setColor(new Color(0x9ca9b4));ig.fillRect(4,1,2,29);ig.fillRect(1,29,8,2);ig.drawImage(full,6,3,25,19,null)}
+   else {ig.drawImage(full,2,2,28,28,null)}
+   ig.dispose();png('textures/item/'+n+'.png',icon)
+   writeJson('models/item/'+n+'.json',[parent:'minecraft:item/generated',textures:[layer0:'dawnvision:item/'+n]])
+   for(int u=0;u<w;u++)for(int v=0;v<h;v++){
+    String part=n+'_'+u+'_'+v
+    def tile=full.getSubimage(u*32,(h-1-v)*32,32,32)
+    if(stand&&v==1)tile=background(32,32,true)
+    png('textures/block/'+part+'.png',tile)
+    def faces=sideFaces('#metal');faces.north=[texture:'#front',uv:[0,0,16,16]];faces.south=[texture:'#metal']
+    def elements=[]
+    if(stand){
+     elements.add([from:[13,0,7],to:[15,16,9],faces:sideFaces('#metal')])
+     if(v==0)elements.add([from:[4,0,4],to:[12,2,12],faces:sideFaces('#metal')])
+     else{
+      faces.south=[texture:'#front',uv:[0,0,16,16]]
+      elements.add([from:[1,2,7],to:[13,15,9],faces:faces])
+     }
+    } else{
+     elements.add([from:[0,0,14],to:[16,16,16],faces:faces])
+    }
+    writeJson('models/block/'+part+'.json',[ambientocclusion:false,textures:[particle:'dawnvision:block/sig_metal',metal:'dawnvision:block/sig_metal',front:'dawnvision:block/'+part],elements:elements])
+   }
+   def variants=[:]
+   [north:0,east:90,south:180,west:270].each{ face,rot ->
+    for(int u=0;u<11;u++)for(int v=0;v<6;v++){
+     def model=[model:'dawnvision:block/'+n+'_'+Math.min(u,w-1)+'_'+Math.min(v,h-1)]
+     if(rot!=0)model.y=rot
+     variants['facing='+face+',panel_u='+u+',panel_v='+v]=model
+    }
+   }
+   writeJson('blockstates/'+n+'.json',[variants:variants])
+  }
+  generate('sig_sign',11,6,false);generate('sig_banner',1,2,false);generate('sig_flag',1,2,true)
+  writeJson('models/item/sig_badge.json',[parent:'minecraft:item/generated',textures:[layer0:'dawnvision:item/sig_badge']])
+  assert new File(root,'textures/block').listFiles().count{it.name.startsWith('sig_sign_')}==66
+ }
+}
+sourceSets.main.resources.srcDir(sigAssets)
+tasks.named('processResources') { dependsOn tasks.named('generateSigAssets') }
