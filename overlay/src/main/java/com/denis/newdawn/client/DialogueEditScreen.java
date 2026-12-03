@@ -1,0 +1,39 @@
+package com.denis.newdawn.client;
+import com.denis.newdawn.npc.*;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.*;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import net.neoforged.neoforge.network.PacketDistributor;
+import java.util.*;
+public final class DialogueEditScreen extends Screen{
+ private final DirectorNetwork.BindingLibrary data;private String id,name,trigger,condition,before,after,search="";private double radius;private int priority,tab,index,page;private boolean once;
+ private final List<DialogueData.Line> lines=new ArrayList<>();
+ private EditBox a,b,c,d,e;private MultiLineEditBox script;private String status="";
+ public DialogueEditScreen(DirectorNetwork.BindingLibrary data,DialogueData.Dialog existing){super(Component.literal("Редактор диалога"));this.data=data;if(existing==null){id="dialog_"+UUID.randomUUID().toString().substring(0,8);name="Новый диалог";trigger="npc.interact";condition="*";before="";after="";radius=6;once=true;}else{id=existing.id();name=existing.title();trigger=existing.trigger();condition=existing.condition();before=existing.before();after=existing.after();radius=existing.radius();priority=existing.priority();once=existing.once();lines.addAll(existing.lines());}}
+ private Button button(String t,int x,int y,int w,Runnable r){return addRenderableWidget(Button.builder(Component.literal(t),b->r.run()).bounds(x,y,w,20).build());}
+ private EditBox field(String value,int x,int y,int w,int max){EditBox z=new EditBox(font,x,y,w,20,Component.empty());z.setMaxLength(max);z.setValue(value);return addRenderableWidget(z);}
+ private DialogueData.Line line(){return lines.isEmpty()?null:lines.get(Math.min(index,lines.size()-1));}
+ private void capture(){if(tab==0&&a!=null){name=a.getValue();trigger=b.getValue();condition=c.getValue();try{radius=Double.parseDouble(d.getValue());priority=Integer.parseInt(e.getValue());}catch(Exception ignored){}}else if(tab==2&&script!=null)before=script.getValue();else if(tab==3&&script!=null)after=script.getValue();else if(tab>=4&&tab<=6&&script!=null&&line()!=null){var l=line();String t=script.getValue();lines.set(index,new DialogueData.Line(l.window(),l.mode(),l.ticks(),tab==4?t:l.before(),tab==5?t:l.during(),tab==6?t:l.after()));}else if(tab==7&&a!=null&&line()!=null){var l=line();int ticks=l.ticks();try{ticks=Integer.parseInt(a.getValue());}catch(Exception ignored){}lines.set(index,new DialogueData.Line(l.window(),l.mode(),ticks,l.before(),l.during(),l.after()));}}
+ private void open(int t){capture();tab=t;page=0;rebuild();}
+ private void rebuild(){clearWidgets();a=b=c=d=e=null;script=null;init();}
+ private void save(){capture();try{var v=new DialogueData.Dialog(id,name,trigger,radius,once,priority,condition,before,after,List.copyOf(lines));DialogueData.validate(v);PacketDistributor.sendToServer(new DirectorNetwork.Packet("save_dialog",data.npc(),DirectorNetwork.JSON.toJson(v)));}catch(Exception ex){status=ex.getMessage();}}
+ private String windowName(String id){return data.windows().stream().filter(w->w.id().equals(id)).map(DirectorNetwork.Entry::name).findFirst().orElse("Удалённое окно");}
+ private void script(String value,int x,int y,int w){script=new MultiLineEditBox(font,x,y,w,Math.max(28,height-y-30),Component.literal("0 | animation | wave | 46"),Component.literal("Очередь"));script.setCharacterLimit(6000);script.setValue(value);addRenderableWidget(script);}
+ @Override protected void init(){int w=Math.min(540,width-12),x=(width-w)/2,q=w/4;
+ String[] top={"Триггер","Реплики","До диалога","После"};for(int i=0;i<4;i++){final int j=i;button(top[i],x+i*q,20,i==3?w-q*3:q,()->open(j));}
+ if(tab==0){a=field(name,x,55,w,80);b=field(trigger,x,87,w,128);c=field(condition,x,119,w,512);d=field(""+radius,x,151,q,6);e=field(""+priority,x+q+4,151,q,8);button(once?"Однократно":"Повторяемый",x+2*q+8,151,w-2*q-8,()->{capture();once=!once;rebuild();});button("ПКМ",x,175,q,()->{capture();trigger="npc.interact";rebuild();});button("Радиус",x+q,175,q,()->{capture();trigger="proximity";rebuild();});}
+ else if(tab==1){int rows=Math.max(1,(height-130)/22);page=Math.max(0,Math.min(page,Math.max(0,(lines.size()-1)/rows)));for(int i=0;i<rows&&i+page*rows<lines.size();i++){int j=i+page*rows;button(font.plainSubstrByWidth((j==index?"✓ ":"")+(j+1)+". "+windowName(lines.get(j).window()),w-8),x,45+i*22,w,()->{index=j;rebuild();});}int y=height-73;button("<",x,y,30,()->{page--;rebuild();});button(">",x+32,y,30,()->{page++;rebuild();});button("+ Реплика",x+64,y,w-64,()->open(8));int h=w/5;button("Настроить",x,y+23,h,()->{if(line()!=null)open(7);});button("↑",x+h,y+23,h,()->{if(index>0&&!lines.isEmpty()){Collections.swap(lines,index,index-1);index--;rebuild();}});button("↓",x+h*2,y+23,h,()->{if(index+1<lines.size()){Collections.swap(lines,index,index+1);index++;rebuild();}});button("Удалить",x+h*3,y+23,h,()->{if(line()!=null){lines.remove(index);index=Math.max(0,index-1);rebuild();}});button("Окно",x+h*4,y+23,w-h*4,()->{if(line()!=null)open(9);});}
+ else if(tab==2||tab==3){script(tab==2?before:after,x,67,w);}
+ else if(tab>=4&&tab<=7&&line()!=null){var l=line();int h=w/4;String[] phase={"До реплики","Во время","После","Переход"};for(int i=0;i<4;i++){final int j=i+4;button(phase[i],x+i*h,44,i==3?w-h*3:h,()->open(j));}
+ if(tab==7){a=field(""+l.ticks(),x,93,w/2,6);button(l.mode().equals("auto")?"Авто":"ПКМ",x+w/2+4,93,w-w/2-4,()->{capture();var old=line();lines.set(index,new DialogueData.Line(old.window(),old.mode().equals("auto")?"click":"auto",old.ticks(),old.before(),old.during(),old.after()));rebuild();});}
+ else{script(tab==4?l.before():tab==5?l.during():l.after(),x,90,w);}
+ }
+ else if(tab==8||tab==9){a=field(search,x,44,w-70,100);button("Поиск",x+w-66,44,66,()->{search=a.getValue();page=0;rebuild();});var windows=data.windows().stream().filter(v->v.name().toLowerCase(Locale.ROOT).contains(search.toLowerCase(Locale.ROOT))).toList();int rows=Math.max(1,(height-116)/22);page=Math.max(0,Math.min(page,Math.max(0,(windows.size()-1)/rows)));for(int i=0;i<rows&&i+page*rows<windows.size();i++){var v=windows.get(i+page*rows);button(font.plainSubstrByWidth(v.name(),w-8),x,68+i*22,w,()->{if(tab==9&&line()!=null){var l=line();lines.set(index,new DialogueData.Line(v.id(),l.mode(),l.ticks(),l.before(),l.during(),l.after()));}else if(lines.size()<32){lines.add(new DialogueData.Line(v.id(),"click",40,"","",""));index=lines.size()-1;}open(1);});}button("<",x,height-48,30,()->{page--;rebuild();});button(">",x+34,height-48,30,()->{page++;rebuild();});button("Назад",x+68,height-48,w-68,()->open(1));}
+ button("Сохранить",x,height-24,w/2, this::save);button("Назад к списку",x+w/2,height-24,w-w/2,()->Minecraft.getInstance().setScreen(new DialogueLibraryScreen(data)));
+ }
+ @Override public void render(GuiGraphics g,int mx,int my,float dt){super.render(g,mx,my,dt);int w=Math.min(540,width-12),x=(width-w)/2;g.drawCenteredString(font,title,width/2,6,0xffffff);if(tab==0){g.drawString(font,"Название",x,45,0xdddddd);g.drawString(font,"Триггер (или ID события)",x,77,0xdddddd);g.drawString(font,"Условие",x,109,0xdddddd);g.drawString(font,"Радиус / приоритет",x,141,0xdddddd);}if(tab==2||tab==3||tab>=4&&tab<=6){int y=tab<4?45:68;g.drawString(font,"тики | действие | параметр | длительность",x,y,0xe6e6fa);g.drawString(font,"animation, approach, look, route, command, sound, event, wait",x,y+10,0xdddddd);}if(tab==7)g.drawString(font,"Задержка авто (тики) / переход",x,81,0xdddddd);if(!status.isBlank())g.drawCenteredString(font,font.plainSubstrByWidth(status,w),width/2,height-36,0xff9999);}
+ @Override public void resize(Minecraft mc,int w,int h){capture();super.resize(mc,w,h);}
+ @Override public boolean isPauseScreen(){return false;}
+}

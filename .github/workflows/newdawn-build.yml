@@ -1,7 +1,7 @@
 name: NewDawn NeoForge 1.21.1 beta
 on:
   push:
-    branches: ['build/newdawn-1.5.0']
+    branches: ['build/newdawn-1.5.0-beta.2']
   workflow_dispatch:
 permissions:
   contents: read
@@ -36,12 +36,12 @@ jobs:
           done
       - uses: actions/upload-artifact@v4
         with:
-          name: NewDawn-1.5.0-beta.1
+          name: NewDawn-1.5.0-beta.2
           path: project/build/libs/*.jar
           if-no-files-found: error
       - name: Archive sources
-        run: cd project && zip -qr /tmp/NewDawn-1.5.0-beta.1-sources.zip src build.gradle gradle.properties settings.gradle NPC_BETA.md
+        run: cd project && zip -qr /tmp/NewDawn-1.5.0-beta.2-sources.zip src build.gradle gradle.properties settings.gradle NPC_BETA.md
       - uses: actions/upload-artifact@v4
         with:
-          name: NewDawn-1.5.0-beta.1-sources
-          path: /tmp/NewDawn-1.5.0-beta.1-sources.zip
+          name: NewDawn-1.5.0-beta.2-sources
+          path: /tmp/NewDawn-1.5.0-beta.2-sources.zip
