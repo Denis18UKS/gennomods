@@ -30,11 +30,21 @@ public final class VoxelRay {
   V r=right(v.yaw),u=up(v.yaw,v.pitch);
   return v.center.add(r.mul(Math.max(-2,Math.min(2,v.eyeX*.35)))).add(u.mul(Math.max(-1.5,Math.min(1.5,v.eyeY*.35))));
  }
+ /** Never move the virtual camera through a wall when the viewer walks beside a large screen. */
+ static V safeSourceEye(VisionData data,View v){
+  V desired=sourceEye(v),delta=desired.add(v.center.mul(-1)),last=v.center;
+  for(int i=1;i<=16;i++){
+   V next=v.center.add(delta.mul(i/16.0));
+   if(!data.contains(floor(next.x),floor(next.y),floor(next.z))||data.cell(floor(next.x),floor(next.y),floor(next.z))!=0)break;
+   last=next;
+  }
+  return last;
+ }
  public static int[] renderModels(VisionData data,View v,int w,int h,Map<Integer,RayModel.Mesh> meshes,Map<Integer,int[]> textures){
   return renderModels(data,v,w,h,meshes,textures,java.util.List.of());
  }
  public static int[] renderModels(VisionData data,View v,int w,int h,Map<Integer,RayModel.Mesh> meshes,Map<Integer,int[]> textures,java.util.List<WindowVideo> videos){
-  int[] out=new int[w*h];V eye=sourceEye(v);
+  int[] out=new int[w*h];V eye=safeSourceEye(data,v);
   for(int y=0;y<h;y++)for(int x=0;x<w;x++){
    V ray=rayDirection(v,2*(x+.5)/w-1,1-2*(y+.5)/h);
    out[y*w+x]=castModels(data,eye,ray,meshes,textures,videos);

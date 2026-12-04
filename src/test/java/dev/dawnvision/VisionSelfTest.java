@@ -17,6 +17,11 @@ public class VisionSelfTest {
  var big=Geometry.Rect.of(0,0,0,127,127,0,"north");
  require(Geometry.distanceSquared(big,127.5,120,-2)<5,"large window edge distance");
  require(Geometry.closestBlock(127.9,0,127)==127,"large window nearest loaded tile");
+ int[] wallCells=new int[9*9*9];wallCells[(4*9+4)*9+3]=VisionData.pack(5,0);
+ var wallScene=new VisionData(-4,-4,-4,9,9,9,6000,false,false,true,wallCells,Map.of(5,0x777777));
+ var offsetEye=new VoxelRay.View(new VoxelRay.V(.5,.5,.5),0,0,10,0,3,100,100);
+ require(VoxelRay.safeSourceEye(wallScene,offsetEye).x()>=0,"parallax eye must not enter wall");
+
  var tvRect=Geometry.Rect.of(-1,-1,2,1,1,2,"north");
  byte[] tvPixels={(byte)0,(byte)255,(byte)0};
  var tv=new WindowVideo(tvRect,1,1,tvPixels);

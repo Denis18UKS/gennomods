@@ -16,7 +16,7 @@ public final class WindowRenderer {
  private static final Map<Integer,int[]> textures=new HashMap<>();
  private static final Set<Integer> missing=new HashSet<>();
  private static final ExecutorService pool=Executors.newFixedThreadPool(2,r->{Thread t=new Thread(r,"Dawn Vision raycast");t.setDaemon(true);return t;});
- private static int requestTick;
+ private static int requestTick,renderCursor;
  static final class View {
   final int w,h;final ScreenTexture texture;final ResourceLocation id;
   CompletableFuture<int[]> job;long lastFrame=0;boolean ready=false;
@@ -69,7 +69,8 @@ public final class WindowRenderer {
  if(textures.size()>2048){textures.clear();missing.clear();}
  }
  static void render(Minecraft m,Vec3 camera,PoseStack pose,net.minecraft.client.renderer.culling.Frustum frustum){
- for(var s:near(m)){
+ var visible=new ArrayList<>(near(m));if(!visible.isEmpty())Collections.rotate(visible,-Math.floorMod(renderCursor++,visible.size()));
+ for(var s:visible){
   Geometry.Rect r=s.rect;double dx=camera.x-r.cx(),dy=camera.y-r.cy(),dz=camera.z-r.cz();double depth=dx*r.nx()+dz*r.nz();if(depth<=.04)continue;
   if(frustum!=null&&!frustum.isVisible(new AABB(r.x1(),r.y1(),r.z1(),r.x2()+1,r.y2()+1,r.z2()+1)))continue;
   VisionData data=ClientState.snapshots.get(s.point);if(data==null)continue;Model.Point q=null;for(var p:ClientState.library.points)if(p.id.equals(s.point)){q=p;break;}if(q==null)continue;
