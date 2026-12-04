@@ -24,7 +24,7 @@ public final class WindowRenderer {
   void close(){if(job!=null)job.cancel(false);Minecraft.getInstance().getTextureManager().release(id);}
   void update(){if(job==null||!job.isDone())return;try{int[] p=job.join();NativeImage im=texture.getPixels();if(im==null)return;for(int y=0;y<h;y++)for(int x=0;x<w;x++){int c=p[y*w+x];im.setPixelRGBA(x,y,0xff000000|((c&255)<<16)|(c&0xff00)|((c>>16)&255));}texture.uploadFrame();ready=true;}catch(Exception ignored){}finally{job=null;}}
  }
- static boolean exists(Model.Surface s,Minecraft m){return m.level!=null&&m.player!=null&&"window".equals(s.kind)&&s.dimension.equals(m.level.dimension().location().toString())&&Geometry.distanceSquared(s.rect,m.player.getX(),m.player.getEyeY(),m.player.getZ())<=48*48&&m.level.getBlockState(new BlockPos(s.rect.x1(),s.rect.y1(),s.rect.z1())).is(DawnVision.WINDOW.get());}
+ static boolean exists(Model.Surface s,Minecraft m){return m.level!=null&&m.player!=null&&"window".equals(s.kind)&&s.dimension.equals(m.level.dimension().location().toString())&&Geometry.distanceSquared(s.rect,m.player.getX(),m.player.getEyeY(),m.player.getZ())<=48*48&&m.level.getBlockState(new BlockPos(Geometry.closestBlock(m.player.getX(),s.rect.x1(),s.rect.x2()),Geometry.closestBlock(m.player.getEyeY(),s.rect.y1(),s.rect.y2()),Geometry.closestBlock(m.player.getZ(),s.rect.z1(),s.rect.z2()))).is(DawnVision.WINDOW.get());}
  static java.util.List<Model.Surface> near(Minecraft m){return ClientState.library.surfaces.stream().filter(s->exists(s,m)).sorted(Comparator.comparingDouble(s->Geometry.distanceSquared(s.rect,m.player.getX(),m.player.getEyeY(),m.player.getZ()))).limit(3).toList();}
  static List<Model.Surface> remoteTelevisions(Minecraft m){
   if(m.level==null||m.player==null)return List.of();

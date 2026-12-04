@@ -1,6 +1,6 @@
 package dev.dawnvision;
 /** Immutable frame reference; ClientEvents replaces, never mutates, the pixel array. */
-public record WindowVideo(Geometry.Rect rect,int width,int height,int[] pixels){
+public record WindowVideo(Geometry.Rect rect,int width,int height,byte[] pixels){
  public record Hit(double t,int rgb){}
  public Hit intersect(VoxelRay.V o,VoxelRay.V ray){
   double den=ray.x()*rect.nx()+ray.z()*rect.nz();
@@ -13,6 +13,6 @@ public record WindowVideo(Geometry.Rect rect,int width,int height,int[] pixels){
   if(Math.abs(u)>size[0]||Math.abs(v)>size[1])return null;
   int x=Math.max(0,Math.min(width-1,(int)((.5-u/(2*size[0]))*width)));
   int y=Math.max(0,Math.min(height-1,(int)((.5-v/(2*size[1]))*height)));
-  return new Hit(t,pixels[y*width+x]);
+  int i=(y*width+x)*3;return new Hit(t,0xff000000|((pixels[i]&255)<<16)|((pixels[i+1]&255)<<8)|(pixels[i+2]&255));
  }
 }

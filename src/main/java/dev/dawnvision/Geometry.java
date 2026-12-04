@@ -19,6 +19,7 @@ public final class Geometry {
  public int nz(){return face.equals("south")?1:face.equals("north")?-1:0;}
  public int ux(){return -nz();} public int uz(){return nx();}
  }
+ public static int closestBlock(double v,int lo,int hi){return Math.max(lo,Math.min(hi,(int)Math.floor(v)));}
  public static double distanceSquared(Rect r,double x,double y,double z){
  double dx=x-Math.max(r.x1(),Math.min(r.x2()+1.0,x)),dy=y-Math.max(r.y1(),Math.min(r.y2()+1.0,y)),dz=z-Math.max(r.z1(),Math.min(r.z2()+1.0,z));
  return dx*dx+dy*dy+dz*dz;

@@ -34,9 +34,9 @@ public final class ClientEvents {
  record Key(String media,long start,double offset,boolean loop,int width,int height){}
  static final Map<Key,Player> players=new HashMap<>();
  static final class Player implements AutoCloseable{
- final MediaDecoder decoder;final ScreenTexture texture;final ResourceLocation id;int[] frame;boolean ready=false;boolean errorShown=false;boolean audioWarningShown=false;long finishedAt=0;
+ final MediaDecoder decoder;final ScreenTexture texture;final ResourceLocation id;byte[] frame;boolean ready=false;boolean errorShown=false;boolean audioWarningShown=false;long finishedAt=0;
  Player(Key k){decoder=new MediaDecoder(mediaDir().resolve(k.media),k.width,k.height,30,MediaTiming.startOffset(k.offset,k.start,System.currentTimeMillis()),k.loop);texture=new ScreenTexture(k.width,k.height);id=Minecraft.getInstance().getTextureManager().register("dawnvision_video",texture);}
- void update(){byte[] p=decoder.take();if(p!=null){NativeImage im=texture.getPixels();if(im==null)return;int n=0;int[] fresh=new int[decoder.width*decoder.height];for(int y=0;y<decoder.height;y++)for(int x=0;x<decoder.width;x++){int r=p[n++]&255,g=p[n++]&255,b=p[n++]&255;fresh[y*decoder.width+x]=0xff000000|(r<<16)|(g<<8)|b;im.setPixelRGBA(x,y,0xff000000|(b<<16)|(g<<8)|r);}frame=fresh;texture.uploadFrame();ready=true;}if(decoder.finished()&&finishedAt==0)finishedAt=System.nanoTime();if(!audioWarningShown&&!decoder.audioWarning().isEmpty()){audioWarningShown=true;var pl=Minecraft.getInstance().player;if(pl!=null)pl.displayClientMessage(Component.literal(decoder.audioWarning()),false);}if(!errorShown&&!decoder.error().isEmpty()){errorShown=true;var pl=Minecraft.getInstance().player;if(pl!=null)pl.displayClientMessage(Component.literal(decoder.error()),false);}}
+ void update(){byte[] p=decoder.take();if(p!=null){NativeImage im=texture.getPixels();if(im==null)return;int n=0;for(int y=0;y<decoder.height;y++)for(int x=0;x<decoder.width;x++){int r=p[n++]&255,g=p[n++]&255,b=p[n++]&255;im.setPixelRGBA(x,y,0xff000000|(b<<16)|(g<<8)|r);}frame=p;texture.uploadFrame();ready=true;}if(decoder.finished()&&finishedAt==0)finishedAt=System.nanoTime();if(!audioWarningShown&&!decoder.audioWarning().isEmpty()){audioWarningShown=true;var pl=Minecraft.getInstance().player;if(pl!=null)pl.displayClientMessage(Component.literal(decoder.audioWarning()),false);}if(!errorShown&&!decoder.error().isEmpty()){errorShown=true;var pl=Minecraft.getInstance().player;if(pl!=null)pl.displayClientMessage(Component.literal(decoder.error()),false);}}
  boolean visible(){return ready&&(finishedAt==0||System.nanoTime()-finishedAt<1_000_000_000L);}
  public void close(){decoder.close();Minecraft.getInstance().getTextureManager().release(id);}
  }
@@ -54,7 +54,6 @@ public final class ClientEvents {
  for(var e:players.entrySet()){Key k=e.getKey();String id=k.toString();keys.put(id,k);media.put(id,k.media);candidate.put(id,e.getValue().decoder.finished()?0f:wanted.getOrDefault(k,0f));}
  var gain=BroadcastGroups.audioGains(candidate,media);
  for(var e:gain.entrySet())players.get(keys.get(e.getKey())).decoder.volume(e.getValue());
- for(Player player:players.values())player.update();
  }
  static void releaseMedia(String name){if(MediaLibrary.inUse(ClientState.library,name))return;players.entrySet().removeIf(e->{if(!name.equals(e.getKey().media))return false;e.getValue().close();return true;});}
  static void clear(){players.values().forEach(Player::close);players.clear();}
@@ -63,6 +62,7 @@ public final class ClientEvents {
  if(e.getStage()!=RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES&&e.getStage()!=RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS)return;Minecraft m=Minecraft.getInstance();if(m.level==null||m.player==null)return;
  var camera=e.getCamera().getPosition();PoseStack pose=e.getPoseStack();if(pose==null)return;
  if(e.getStage()==RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS){WindowRenderer.render(m,camera,pose,e.getFrustum());return;}
+ for(Player player:players.values())player.update();
  var buffers=m.renderBuffers().bufferSource();for(var s:ClientState.library.surfaces){if(!near(s,m))continue;Player p=players.get(key(s));if(p==null)continue;if(!p.visible())continue;Geometry.Rect r=s.rect;double dx=camera.x-r.cx(),dz=camera.z-r.cz();if(dx*r.nx()+dz*r.nz()<=0)continue;
  pose.pushPose();pose.translate(r.videoX()-camera.x,r.cy()-camera.y,r.videoZ()-camera.z);var mat=pose.last();VertexConsumer v=buffers.getBuffer(RenderType.entityCutoutNoCullZOffset(p.id,false));float w=r.width()/2f-.005f,h=r.height()/2f-.005f;float[] fit=Geometry.fitVideo(w,h);w=fit[0];h=fit[1];
  vertex(v,mat,r.ux()*w,h,r.uz()*w,0,0,r);vertex(v,mat,r.ux()*w,-h,r.uz()*w,0,1,r);vertex(v,mat,-r.ux()*w,-h,-r.uz()*w,1,1,r);vertex(v,mat,-r.ux()*w,h,-r.uz()*w,1,0,r);pose.popPose();buffers.endBatch(RenderType.entityCutoutNoCullZOffset(p.id,false));}

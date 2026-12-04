@@ -14,6 +14,21 @@ public class VisionSelfTest {
  int[] texture=new int[256];Arrays.fill(texture,0xff00ff00);int green=VoxelRay.cast(round,new VoxelRay.V(.5,.5,.5),new VoxelRay.V(0,0,1),Map.of(5,texture));require(((green>>8)&255)>200,"texture sampling");
  require(Geometry.lightChance(12000)>Geometry.lightChance(6000),"lighting schedule");
  require(Geometry.Rect.of(0,0,0,4,2,0,"north").width()==5,"screen geometry");
+ var big=Geometry.Rect.of(0,0,0,127,127,0,"north");
+ require(Geometry.distanceSquared(big,127.5,120,-2)<5,"large window edge distance");
+ require(Geometry.closestBlock(127.9,0,127)==127,"large window nearest loaded tile");
+ var tvRect=Geometry.Rect.of(-1,-1,2,1,1,2,"north");
+ byte[] tvPixels={(byte)0,(byte)255,(byte)0};
+ var tv=new WindowVideo(tvRect,1,1,tvPixels);
+ var origin=new VoxelRay.V(.5,.5,.5);var direction=new VoxelRay.V(0,0,1);
+ require(tv.intersect(origin,direction)!=null,"TV front intersection");
+ require(tv.intersect(new VoxelRay.V(.5,.5,4),new VoxelRay.V(0,0,-1))==null,"TV back hidden");
+ int television=VoxelRay.castModels(round,origin,direction,Map.of(),Map.of(),List.of(tv));
+ require((television&0xffffff)==0x00ff00,"TV video in remote window");
+ int[] blocked=cells.clone();blocked[(4*9+5)*9+4]=VisionData.pack(5,15);
+ var blockedScene=new VisionData(-4,-4,-4,9,9,9,6000,false,false,true,blocked,Map.of(5,0xff0000));
+ require((VoxelRay.castModels(blockedScene,origin,direction,Map.of(),Map.of(),List.of(tv))&0xff00)==0,"wall occludes TV");
+
  int dayOn=0,eveningOn=0,nightOn=0,morningOn=0;
  for(int i=0;i<1000;i++){long seed=LifeSchedule.seed(i,0,1);if(LifeSchedule.lit(6000,seed))dayOn++;if(LifeSchedule.lit(13000,seed))eveningOn++;if(LifeSchedule.lit(21000,seed))nightOn++;if(LifeSchedule.lit(1000,seed))morningOn++;
  int switches=0;boolean previous=LifeSchedule.lit(22000,seed);for(int dt=1;dt<24000;dt++){boolean current=LifeSchedule.lit(22000L+dt,seed);if(current!=previous)switches++;previous=current;}require(switches<=6,"no flicker");}

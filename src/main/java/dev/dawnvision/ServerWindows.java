@@ -10,14 +10,18 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import java.util.*;
+import java.util.concurrent.*;
+import net.minecraft.world.level.ChunkPos;
 /** Bounded server collection, one source chunk per server tick. No mixins or portals. */
 public final class ServerWindows {
  private static final Map<String,Watch> watches=new LinkedHashMap<>();
  private static final Map<UUID,Integer> requests=new HashMap<>();
  private static int cursor;
+ private static final TicketType<String> CAMERA_TICKET=TicketType.create("dawnvision_camera",Comparator.<String>naturalOrder(),200);
+ private static final ExecutorService ENCODE=Executors.newSingleThreadExecutor(r->{Thread t=new Thread(r,"Dawn Vision snapshot encoder");t.setDaemon(true);return t;});
  static final class Watch {
   final Model.Point point;final Map<UUID,Integer> viewers=new HashMap<>();
-  Job job;byte[] latest;int lastDone=-10000;int lastError=-10000;
+  Job job;CompletableFuture<byte[]> encoding;byte[] latest;int lastDone=-10000;int lastError=-10000;int ticketCursor=0,warmUntil=0;boolean remote=false;
   Watch(Model.Point p){point=p;}
  }
  static final class Job {
@@ -43,13 +47,13 @@ public final class ServerWindows {
   }
   if(++section*32>=VisionData.H){section=0;if(++cx>cx1){cx=cx0;cz++;}}return cz>cz1;
   }
-  byte[] finish()throws Exception{return new VisionData(x0,y0,z0,VisionData.W,VisionData.H,VisionData.D,level.getDayTime(),level.isRaining(),level.isThundering(),level.dimensionType().hasSkyLight(),cells,Map.copyOf(colors)).encode();}
+  VisionData finish(){return new VisionData(x0,y0,z0,VisionData.W,VisionData.H,VisionData.D,level.getDayTime(),level.isRaining(),level.isThundering(),level.dimensionType().hasSkyLight(),cells,Map.copyOf(colors));}
  }
  static void request(ServerPlayer p,Model.Library l,String id){
   if(id==null||id.length()>64)return;
   Model.Surface a=null;for(var s:l.surfaces)if(id.equals(s.id)&&"window".equals(s.kind)){a=s;break;}
   if(a==null||!p.level().dimension().location().toString().equals(a.dimension)||Geometry.distanceSquared(a.rect,p.getX(),p.getEyeY(),p.getZ())>52*52)return;
-  if(!p.serverLevel().getBlockState(new BlockPos(a.rect.x1(),a.rect.y1(),a.rect.z1())).is(DawnVision.WINDOW.get()))return;
+  if(!p.serverLevel().getBlockState(new BlockPos(Geometry.closestBlock(p.getX(),a.rect.x1(),a.rect.x2()),Geometry.closestBlock(p.getEyeY(),a.rect.y1(),a.rect.y2()),Geometry.closestBlock(p.getZ(),a.rect.z1(),a.rect.z2()))).is(DawnVision.WINDOW.get()))return;
   Model.Point q=null;for(var v:l.points)if(v.id.equals(a.point)){q=v;break;}if(q==null)return;
   int tick=p.getServer().getTickCount();int last=requests.getOrDefault(p.getUUID(),-1000);if(tick-last<4)return;requests.put(p.getUUID(),tick);
   Watch w=watches.get(q.id);if(w==null){if(watches.size()>=3)return;w=new Watch(q);watches.put(q.id,w);}
@@ -63,12 +67,29 @@ public final class ServerWindows {
   if(watches.isEmpty())return;
   var ws=new ArrayList<>(watches.values());Watch w=ws.get(Math.floorMod(cursor++,ws.size()));
   try{
-   if(w.job==null){if(t-w.lastDone<100||t-w.lastError<100)return;ServerLevel lev=s.getLevel(ResourceKey.create(Registries.DIMENSION,ResourceLocation.parse(w.point.dimension)));if(lev==null)return;w.job=new Job(lev,w.point);}
-   boolean done=false;long deadline=System.nanoTime()+1_500_000L;for(int i=0;i<8;i++){if(w.job.step()){done=true;break;}if(System.nanoTime()>=deadline)break;}
-   if(done){w.latest=w.job.finish();w.job=null;w.lastDone=t;
-    for(UUID uuid:w.viewers.keySet()){ServerPlayer p=s.getPlayerList().getPlayer(uuid);if(p!=null)PacketDistributor.sendToPlayer(p,new Net.Snapshot(w.point.id,w.latest));}
+   ServerLevel lev=s.getLevel(ResourceKey.create(Registries.DIMENSION,ResourceLocation.parse(w.point.dimension)));if(lev==null)return;
+   int pcx=Math.floorDiv((int)Math.floor(w.point.x),16),pcz=Math.floorDiv((int)Math.floor(w.point.z),16);
+   boolean remote=lev.players().stream().noneMatch(p->p.distanceToSqr(w.point.x,w.point.y,w.point.z)<80*80);
+   if(remote){
+    if(!w.remote){w.ticketCursor=0;w.warmUntil=t+100;}
+    int i=Math.floorMod(w.ticketCursor++,25);
+    // At most one asynchronous FULL-chunk ticket per server tick across all cameras.
+    lev.getChunkSource().addRegionTicket(CAMERA_TICKET,new ChunkPos(pcx+i%5-2,pcz+i/5-2),0,w.point.id);
    }
-  }catch(Exception e){w.job=null;w.lastError=t;System.err.println("[Dawn Vision] Window snapshot: "+e);}
+   w.remote=remote;
+   if(w.encoding!=null){
+    if(!w.encoding.isDone())return;
+    w.latest=w.encoding.join();w.encoding=null;w.lastDone=t;
+    for(UUID uuid:w.viewers.keySet()){ServerPlayer p=s.getPlayerList().getPlayer(uuid);if(p!=null)PacketDistributor.sendToPlayer(p,new Net.Snapshot(w.point.id,w.latest));}
+    return;
+   }
+   if(w.job==null){
+    if(t-w.lastDone<100||t-w.lastError<100||(remote&&t<w.warmUntil)||lev.getChunkSource().getChunkNow(pcx,pcz)==null)return;
+    w.job=new Job(lev,w.point);
+   }
+   boolean done=false;long deadline=System.nanoTime()+1_500_000L;for(int i=0;i<8;i++){if(w.job.step()){done=true;break;}if(System.nanoTime()>=deadline)break;}
+   if(done){VisionData data=w.job.finish();w.job=null;w.encoding=CompletableFuture.supplyAsync(()->{try{return data.encode();}catch(Exception e){throw new CompletionException(e);}},ENCODE);}
+  }catch(Exception e){w.job=null;w.encoding=null;w.lastError=t;System.err.println("[Dawn Vision] Window snapshot: "+e);}
  }
  static void clear(){watches.clear();requests.clear();cursor=0;}
 }
