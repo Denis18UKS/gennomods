@@ -19,6 +19,10 @@ public final class Geometry {
  public int nz(){return face.equals("south")?1:face.equals("north")?-1:0;}
  public int ux(){return -nz();} public int uz(){return nx();}
  }
+ public static double distanceSquared(Rect r,double x,double y,double z){
+ double dx=x-Math.max(r.x1(),Math.min(r.x2()+1.0,x)),dy=y-Math.max(r.y1(),Math.min(r.y2()+1.0,y)),dz=z-Math.max(r.z1(),Math.min(r.z2()+1.0,z));
+ return dx*dx+dy*dy+dz*dz;
+ }
  public static float[] fitVideo(float w,float h){float aspect=16f/9f;return w/h>aspect?new float[]{h*aspect,h}:new float[]{w,w/aspect};}
  public static double lightChance(long tick){long t=Math.floorMod(tick,24000);return t<2000?.45:t<10500?.08:t<13500?.8:t<17500?.65:.22;}
 }

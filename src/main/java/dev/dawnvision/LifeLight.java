@@ -21,7 +21,7 @@ public final class LifeLight extends Block {
  public static final DirectionProperty FACING=BlockStateProperties.HORIZONTAL_FACING;
  public static final IntegerProperty U=IntegerProperty.create("panel_u",0,2),V=IntegerProperty.create("panel_v",0,2);
  private static final ThreadLocal<Boolean> BATCH=ThreadLocal.withInitial(()->false);
- public LifeLight(Properties p){super(p.lightLevel(s->s.getValue(LIT)?15:0));registerDefaultState(stateDefinition.any().setValue(LIT,false).setValue(FACING,Direction.NORTH).setValue(U,1).setValue(V,1));}
+ public LifeLight(Properties p){super(p.lightLevel(s->s.getValue(LIT)&&center(s)?15:0));registerDefaultState(stateDefinition.any().setValue(LIT,false).setValue(FACING,Direction.NORTH).setValue(U,1).setValue(V,1));}
  @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState>b){b.add(LIT,FACING,U,V);}
  static boolean center(BlockState s){return s.getValue(U)==1&&s.getValue(V)==1;}
  static BlockPos at(BlockPos center,Direction face,int u,int v){return center.relative(face.getClockWise(),u-1).above(v-1);}
@@ -41,7 +41,7 @@ public final class LifeLight extends Block {
  Direction face=state.getValue(FACING);boolean lit=scheduled(level,pos);
  BATCH.set(true);
  try{for(int u=0;u<3;u++)for(int v=0;v<3;v++)level.setBlock(at(pos,face,u,v),state.setValue(U,u).setValue(V,v).setValue(LIT,lit),3);}finally{BATCH.remove();}
- level.scheduleTick(pos,this,40+level.random.nextInt(61));
+ level.scheduleTick(pos,this,80+level.random.nextInt(81));
  }
  @Override protected void onPlace(BlockState s,Level level,BlockPos pos,BlockState old,boolean moving){
  super.onPlace(s,level,pos,old,moving);
@@ -56,7 +56,7 @@ public final class LifeLight extends Block {
  for(int u=0;u<3;u++)for(int v=0;v<3;v++)if(!level.hasChunkAt(at(pos,face,u,v))){level.scheduleTick(pos,this,40);return;}
  for(int u=0;u<3;u++)for(int v=0;v<3;v++){
  BlockPos p=at(pos,face,u,v);if(!level.hasChunkAt(p))continue;BlockState q=level.getBlockState(p);
- if(part(q,face,u,v)&&q.getValue(LIT)!=lit)level.setBlock(p,q.setValue(LIT,lit),3);
+ if(part(q,face,u,v)&&q.getValue(LIT)!=lit)level.setBlock(p,q.setValue(LIT,lit),2);
  }
  level.scheduleTick(pos,this,40+random.nextInt(61));
  }

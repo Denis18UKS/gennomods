@@ -24,13 +24,30 @@ public final class WindowRenderer {
   void close(){if(job!=null)job.cancel(false);Minecraft.getInstance().getTextureManager().release(id);}
   void update(){if(job==null||!job.isDone())return;try{int[] p=job.join();NativeImage im=texture.getPixels();if(im==null)return;for(int y=0;y<h;y++)for(int x=0;x<w;x++){int c=p[y*w+x];im.setPixelRGBA(x,y,0xff000000|((c&255)<<16)|(c&0xff00)|((c>>16)&255));}texture.uploadFrame();ready=true;}catch(Exception ignored){}finally{job=null;}}
  }
- static boolean exists(Model.Surface s,Minecraft m){return m.level!=null&&m.player!=null&&"window".equals(s.kind)&&s.dimension.equals(m.level.dimension().location().toString())&&m.player.distanceToSqr(s.rect.cx(),s.rect.cy(),s.rect.cz())<=28*28&&m.level.getBlockState(new BlockPos(s.rect.x1(),s.rect.y1(),s.rect.z1())).is(DawnVision.WINDOW.get());}
- static java.util.List<Model.Surface> near(Minecraft m){return ClientState.library.surfaces.stream().filter(s->exists(s,m)).sorted(Comparator.comparingDouble(s->m.player.distanceToSqr(s.rect.cx(),s.rect.cy(),s.rect.cz()))).limit(2).toList();}
+ static boolean exists(Model.Surface s,Minecraft m){return m.level!=null&&m.player!=null&&"window".equals(s.kind)&&s.dimension.equals(m.level.dimension().location().toString())&&Geometry.distanceSquared(s.rect,m.player.getX(),m.player.getEyeY(),m.player.getZ())<=48*48&&m.level.getBlockState(new BlockPos(s.rect.x1(),s.rect.y1(),s.rect.z1())).is(DawnVision.WINDOW.get());}
+ static java.util.List<Model.Surface> near(Minecraft m){return ClientState.library.surfaces.stream().filter(s->exists(s,m)).sorted(Comparator.comparingDouble(s->Geometry.distanceSquared(s.rect,m.player.getX(),m.player.getEyeY(),m.player.getZ()))).limit(3).toList();}
+ static List<Model.Surface> remoteTelevisions(Minecraft m){
+  if(m.level==null||m.player==null)return List.of();
+  var visible=near(m);
+  return ClientState.library.surfaces.stream().filter(s->"tv".equals(s.kind)&&s.playing&&s.media!=null&&!s.media.isBlank()&&visible.stream().anyMatch(w->ClientState.library.points.stream().anyMatch(p->p.id.equals(w.point)&&p.dimension.equals(s.dimension)&&Geometry.distanceSquared(s.rect,p.x,p.y,p.z)<100*100))).limit(8).toList();
+ }
+ static List<WindowVideo> videoFrames(Model.Point point){
+  List<WindowVideo> result=new ArrayList<>();
+  for(var s:ClientState.library.surfaces){
+   if(!"tv".equals(s.kind)||!s.playing||!point.dimension.equals(s.dimension)||Geometry.distanceSquared(s.rect,point.x,point.y,point.z)>100*100)continue;
+   var player=ClientEvents.players.get(ClientEvents.key(s));
+   if(player!=null&&player.visible()&&player.frame!=null){
+    result.add(new WindowVideo(s.rect,player.decoder.width,player.decoder.height,player.frame));
+    if(result.size()>=8)break;
+   }
+  }
+  return List.copyOf(result);
+ }
  static void tick(Minecraft m){
- if(m.level==null||m.player==null){clear();return;}if(requestTick++%20!=0)return;
+ if(m.level==null||m.player==null){clear();return;}if(requestTick++%10!=0)return;
  var visible=near(m);Set<String> ids=new HashSet<>(),points=new HashSet<>();
  for(var s:visible){ids.add(s.id);points.add(s.point);}
- if(!visible.isEmpty()){var s=visible.get((requestTick/20)%visible.size());Model.Request r=new Model.Request();r.action="view";r.id=s.id;ClientState.send(r);}
+ if(!visible.isEmpty()){var s=visible.get((requestTick/10)%visible.size());Model.Request r=new Model.Request();r.action="view";r.id=s.id;ClientState.send(r);}
  views.entrySet().removeIf(e->{if(ids.contains(e.getKey()))return false;e.getValue().close();return true;});
  ClientState.snapshots.keySet().retainAll(points);
  }
@@ -56,15 +73,15 @@ public final class WindowRenderer {
   Geometry.Rect r=s.rect;double dx=camera.x-r.cx(),dy=camera.y-r.cy(),dz=camera.z-r.cz();double depth=dx*r.nx()+dz*r.nz();if(depth<=.04)continue;
   if(frustum!=null&&!frustum.isVisible(new AABB(r.x1(),r.y1(),r.z1(),r.x2()+1,r.y2()+1,r.z2()+1)))continue;
   VisionData data=ClientState.snapshots.get(s.point);if(data==null)continue;Model.Point q=null;for(var p:ClientState.library.points)if(p.id.equals(s.point)){q=p;break;}if(q==null)continue;
-  double ratio=(double)r.width()/r.height();int w=ratio>=1?384:Math.max(64,(int)(288*ratio));int h=ratio>=1?Math.max(64,(int)(384/ratio)):288;
+  double ratio=(double)r.width()/r.height();int w=ratio>=1?256:Math.max(48,(int)(192*ratio));int h=ratio>=1?Math.max(48,(int)(256/ratio)):192;
   View view=views.get(s.id);if(view==null){view=new View(w,h);views.put(s.id,view);}
-  view.update();long now=System.nanoTime();if(view.job==null&&now-view.lastFrame>100_000_000L){
+  view.update();long now=System.nanoTime();if(view.job==null&&now-view.lastFrame>180_000_000L&&views.values().stream().filter(v->v.job!=null&&!v.job.isDone()).count()<2){
    sampleTextures(data,m);WindowModels.sample(data,m);var tex=Map.copyOf(textures);var meshes=Map.copyOf(WindowModels.meshes);
    var projection=new VoxelRay.View(new VoxelRay.V(q.x,q.y,q.z),q.yaw,q.pitch,-dx*r.ux()-dz*r.uz(),dy,depth,r.width(),r.height());
-   view.lastFrame=now;view.job=CompletableFuture.supplyAsync(()->VoxelRay.renderModels(data,projection,w,h,meshes,tex),pool);
+   var videos=videoFrames(q);view.lastFrame=now;view.job=CompletableFuture.supplyAsync(()->VoxelRay.renderModels(data,projection,w,h,meshes,tex,videos),pool);
   }
   if(!view.ready)continue;
-  var buffers=m.renderBuffers().bufferSource();var rt=RenderType.entityCutoutNoCullZOffset(view.id,false);var v=buffers.getBuffer(rt);pose.pushPose();pose.translate(r.videoX()-camera.x,r.cy()-camera.y,r.videoZ()-camera.z);
+  var buffers=m.renderBuffers().bufferSource();var rt=RenderType.entityTranslucentEmissive(view.id,false);var v=buffers.getBuffer(rt);pose.pushPose();pose.translate(r.videoX()-camera.x,r.cy()-camera.y,r.videoZ()-camera.z);
   var mat=pose.last();float ww=r.width()/2f,hh=r.height()/2f;
   ClientEvents.vertex(v,mat,r.ux()*ww,hh,r.uz()*ww,0,0,r);
   ClientEvents.vertex(v,mat,r.ux()*ww,-hh,r.uz()*ww,0,1,r);

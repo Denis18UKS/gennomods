@@ -22,15 +22,17 @@ public final class ServerWindows {
  }
  static final class Job {
   final ServerLevel level;final int x0,y0,z0,cx0,cz0,cx1,cz1;
-  int cx,cz;final int[] cells=new int[VisionData.W*VisionData.H*VisionData.D];
+  int cx,cz,section;final int[] cells=new int[VisionData.W*VisionData.H*VisionData.D];
   final Map<Integer,Integer> colors=new HashMap<>();
   Job(ServerLevel l,Model.Point p){level=l;x0=(int)Math.floor(p.x)-VisionData.R;y0=Math.max(l.getMinBuildHeight(),Math.min(l.getMaxBuildHeight()-VisionData.H,(int)Math.floor(p.y)-80));z0=(int)Math.floor(p.z)-VisionData.R;
   cx0=Math.floorDiv(x0,16);cz0=Math.floorDiv(z0,16);cx1=Math.floorDiv(x0+VisionData.W-1,16);cz1=Math.floorDiv(z0+VisionData.D-1,16);cx=cx0;cz=cz0;}
   boolean step(){
-  LevelChunk chunk=level.getChunk(cx,cz);
+  LevelChunk chunk=level.getChunkSource().getChunkNow(cx,cz);
+  // Never synchronously generate distant terrain for a decorative window.
+  if(chunk==null){section=0;if(++cx>cx1){cx=cx0;cz++;}return cz>cz1;}
   int minX=Math.max(x0,cx*16),maxX=Math.min(x0+VisionData.W,cx*16+16);
   int minZ=Math.max(z0,cz*16),maxZ=Math.min(z0+VisionData.D,cz*16+16);
-  int minY=Math.max(y0,level.getMinBuildHeight()),maxY=Math.min(y0+VisionData.H,level.getMaxBuildHeight());
+  int minY=Math.max(y0+section*32,level.getMinBuildHeight()),maxY=Math.min(Math.min(y0+section*32+32,y0+VisionData.H),level.getMaxBuildHeight());
   BlockPos.MutableBlockPos pos=new BlockPos.MutableBlockPos();
   for(int y=minY;y<maxY;y++)for(int z=minZ;z<maxZ;z++)for(int x=minX;x<maxX;x++){
    pos.set(x,y,z);var s=chunk.getBlockState(pos);if(s.isAir()||s.is(DawnVision.WINDOW.get()))continue;
@@ -39,14 +41,14 @@ public final class ServerWindows {
    int light=Math.max(s.getLightEmission(),level.getBrightness(LightLayer.BLOCK,pos));
    cells[((y-y0)*VisionData.D+(z-z0))*VisionData.W+x-x0]=VisionData.pack(id,light);
   }
-  if(++cx>cx1){cx=cx0;cz++;}return cz>cz1;
+  if(++section*32>=VisionData.H){section=0;if(++cx>cx1){cx=cx0;cz++;}}return cz>cz1;
   }
   byte[] finish()throws Exception{return new VisionData(x0,y0,z0,VisionData.W,VisionData.H,VisionData.D,level.getDayTime(),level.isRaining(),level.isThundering(),level.dimensionType().hasSkyLight(),cells,Map.copyOf(colors)).encode();}
  }
  static void request(ServerPlayer p,Model.Library l,String id){
   if(id==null||id.length()>64)return;
   Model.Surface a=null;for(var s:l.surfaces)if(id.equals(s.id)&&"window".equals(s.kind)){a=s;break;}
-  if(a==null||!p.level().dimension().location().toString().equals(a.dimension)||p.distanceToSqr(a.rect.cx(),a.rect.cy(),a.rect.cz())>32*32)return;
+  if(a==null||!p.level().dimension().location().toString().equals(a.dimension)||Geometry.distanceSquared(a.rect,p.getX(),p.getEyeY(),p.getZ())>52*52)return;
   if(!p.serverLevel().getBlockState(new BlockPos(a.rect.x1(),a.rect.y1(),a.rect.z1())).is(DawnVision.WINDOW.get()))return;
   Model.Point q=null;for(var v:l.points)if(v.id.equals(a.point)){q=v;break;}if(q==null)return;
   int tick=p.getServer().getTickCount();int last=requests.getOrDefault(p.getUUID(),-1000);if(tick-last<4)return;requests.put(p.getUUID(),tick);
@@ -57,12 +59,13 @@ public final class ServerWindows {
  public static void tick(ServerTickEvent.Post event){
   MinecraftServer s=event.getServer();int t=s.getTickCount();
   if(t%100==0)requests.entrySet().removeIf(e->t-e.getValue()>200);
-  watches.entrySet().removeIf(e->{e.getValue().viewers.entrySet().removeIf(v->t-v.getValue()>140||s.getPlayerList().getPlayer(v.getKey())==null);return e.getValue().viewers.isEmpty();});
+  watches.entrySet().removeIf(e->{e.getValue().viewers.entrySet().removeIf(v->t-v.getValue()>240||s.getPlayerList().getPlayer(v.getKey())==null);return e.getValue().viewers.isEmpty();});
   if(watches.isEmpty())return;
   var ws=new ArrayList<>(watches.values());Watch w=ws.get(Math.floorMod(cursor++,ws.size()));
   try{
-   if(w.job==null){if(t-w.lastDone<60||t-w.lastError<100)return;ServerLevel lev=s.getLevel(ResourceKey.create(Registries.DIMENSION,ResourceLocation.parse(w.point.dimension)));if(lev==null)return;w.job=new Job(lev,w.point);}
-   if(w.job.step()){w.latest=w.job.finish();w.job=null;w.lastDone=t;
+   if(w.job==null){if(t-w.lastDone<100||t-w.lastError<100)return;ServerLevel lev=s.getLevel(ResourceKey.create(Registries.DIMENSION,ResourceLocation.parse(w.point.dimension)));if(lev==null)return;w.job=new Job(lev,w.point);}
+   boolean done=false;long deadline=System.nanoTime()+1_500_000L;for(int i=0;i<8;i++){if(w.job.step()){done=true;break;}if(System.nanoTime()>=deadline)break;}
+   if(done){w.latest=w.job.finish();w.job=null;w.lastDone=t;
     for(UUID uuid:w.viewers.keySet()){ServerPlayer p=s.getPlayerList().getPlayer(uuid);if(p!=null)PacketDistributor.sendToPlayer(p,new Net.Snapshot(w.point.id,w.latest));}
    }
   }catch(Exception e){w.job=null;w.lastError=t;System.err.println("[Dawn Vision] Window snapshot: "+e);}

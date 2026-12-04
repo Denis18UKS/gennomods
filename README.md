@@ -40,3 +40,6 @@ Dev-GUI → Телевизоры → Видео → выбрать файл → 
 
 ## СИГ (0.1.11-alpha)
 В отдельной вкладке креатива: вывеска 11l×6h, значок, настенный баннер 1l×2h, флаг на стойке 1l×2h. Для вывески выберите нижний центральный блок фасада; панель занимает ещё 5 блоков по обе стороны и 5 вверх. Все 66 позиций должны быть свободны и загружены. Флаг и баннер устанавливаются от нижнего блока вверх. Значок — декоративный предмет, не пропуск и не носимый аксессуар. Флаг статичный, без физики ткани. Разрушение любой части удаляет остальные; предмет выпадает из разрушенного блока. l — длина, h — высота.
+
+## Window fixes 0.1.12
+Up to three nearby virtual windows, 256 px long edge, at most two concurrent CPU renders. TV frames are locally decoded from imported media, with no extra audible copy. Source geometry is limited to loaded chunks; a distant unloaded source may be incomplete. Life panels emit real block light from their anchor, while all tiles still switch together.

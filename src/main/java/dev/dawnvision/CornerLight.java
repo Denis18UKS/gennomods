@@ -24,7 +24,7 @@ public final class CornerLight extends Block {
  static final IntegerProperty PART=IntegerProperty.create("part",0,17);
  static final int ANCHOR=1;
  private static final ThreadLocal<Boolean> BATCH=ThreadLocal.withInitial(()->false);
- public CornerLight(Properties p){super(p.lightLevel(s->s.getValue(LIT)?15:0));registerDefaultState(stateDefinition.any().setValue(LIT,false).setValue(MIRROR,false).setValue(COMPACT,false).setValue(FACING,Direction.NORTH).setValue(PART,ANCHOR));}
+ public CornerLight(Properties p){super(p.lightLevel(s->s.getValue(LIT)&&s.getValue(PART)==ANCHOR?15:0));registerDefaultState(stateDefinition.any().setValue(LIT,false).setValue(MIRROR,false).setValue(COMPACT,false).setValue(FACING,Direction.NORTH).setValue(PART,ANCHOR));}
  @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState>b){b.add(LIT,MIRROR,FACING,PART,COMPACT);}
  static Direction side(Direction f,boolean mirror){return mirror?f.getCounterClockWise():f.getClockWise();}
  static BlockPos offset(Direction f,boolean mirror,int i,boolean compact){
@@ -58,7 +58,7 @@ public final class CornerLight extends Block {
  Direction f=state.getValue(FACING);boolean m=state.getValue(MIRROR),compact=state.getValue(COMPACT),lit=LifeLight.scheduled(level,pos);
  BATCH.set(true);
  try{for(int i=0;i<18;i++)if(CornerGeometry.used(i,compact))level.setBlock(at(pos,f,m,i,compact),state.setValue(PART,i).setValue(LIT,lit),3);}finally{BATCH.remove();}
- level.scheduleTick(pos,this,40+level.random.nextInt(61));
+ level.scheduleTick(pos,this,80+level.random.nextInt(81));
  }
  @Override protected void onPlace(BlockState s,Level level,BlockPos pos,BlockState old,boolean moving){
  super.onPlace(s,level,pos,old,moving);if(!level.isClientSide&&!old.is(this)&&s.getValue(PART)==ANCHOR&&!BATCH.get())level.scheduleTick(pos,this,20+level.random.nextInt(21));
@@ -66,7 +66,7 @@ public final class CornerLight extends Block {
  @Override protected void tick(BlockState s,ServerLevel level,BlockPos pos,RandomSource random){
  if(!s.is(this)||s.getValue(PART)!=ANCHOR)return;Direction f=s.getValue(FACING);boolean m=s.getValue(MIRROR),compact=s.getValue(COMPACT),lit=LifeLight.scheduled(level,pos);
  for(int i=0;i<18;i++)if(CornerGeometry.used(i,compact)&&!level.hasChunkAt(at(pos,f,m,i,compact))){level.scheduleTick(pos,this,40);return;}
- for(int i=0;i<18;i++){if(!CornerGeometry.used(i,compact))continue;BlockPos p=at(pos,f,m,i,compact);BlockState q=level.getBlockState(p);if(part(q,f,m,i,compact)&&q.getValue(LIT)!=lit)level.setBlock(p,q.setValue(LIT,lit),3);}
+ for(int i=0;i<18;i++){if(!CornerGeometry.used(i,compact))continue;BlockPos p=at(pos,f,m,i,compact);BlockState q=level.getBlockState(p);if(part(q,f,m,i,compact)&&q.getValue(LIT)!=lit)level.setBlock(p,q.setValue(LIT,lit),2);}
  level.scheduleTick(pos,this,40+random.nextInt(61));
  }
  @Override protected void onRemove(BlockState s,Level level,BlockPos pos,BlockState next,boolean moving){
