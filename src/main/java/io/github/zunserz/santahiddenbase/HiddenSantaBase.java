@@ -11,13 +11,14 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.storage.LevelResource;
+import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 
-@Mod("santa_hidden_base")
+@Mod(value = "santa_hidden_base", dist = Dist.DEDICATED_SERVER)
 public final class HiddenSantaBase {
     private static final System.Logger LOG = System.getLogger("Santa Hidden Base");
     private static final Random RANDOM = new SecureRandom();

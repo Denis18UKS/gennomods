@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.150'
 }
 group = 'io.github.zunserz'
-version = '1.0.0'
+version = '1.0.1'
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 neoForge { version = '21.1.268'; mods { santa_hidden_base { sourceSet sourceSets.main } } }
 // Mixin targets are in the third-party mod and do not require obfuscation mappings.

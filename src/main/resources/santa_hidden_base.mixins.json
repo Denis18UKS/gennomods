@@ -3,11 +3,11 @@
   "minVersion": "0.8",
   "package": "io.github.zunserz.santahiddenbase.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": [
-    "SantaStartupMixin",
-    "SantaPositionLogMixin"
-  ],
   "injectors": {
     "defaultRequire": 1
-  }
+  },
+  "server": [
+    "SantaStartupMixin",
+    "SantaPositionLogMixin"
+  ]
 }
