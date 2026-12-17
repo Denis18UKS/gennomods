@@ -1,7 +1,7 @@
 name: NewDawn NeoForge 1.21.1 beta
 on:
   push:
-    branches: ['build/newdawn-1.5.0-beta.3']
+    branches: ['build/newdawn-1.5.0-beta.4']
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,22 +27,23 @@ jobs:
           python patch.py
           cp -r overlay/. project/
           python beta3.py
+          python beta4.py
           cp NPC_BETA.md project/
       - name: Compile and smoke test
         working-directory: project
         run: |
           gradle --no-daemon clean assemble testClasses
-          for test in RelationshipStateTest FirstJoinConfigTest StoryWindowChoiceLayoutTest StoryResourceLibraryTest; do
+          for test in RelationshipStateTest FirstJoinConfigTest StoryWindowChoiceLayoutTest StoryResourceLibraryTest StoryChatQueueTest; do
             java -ea -cp build/classes/java/main:build/classes/java/test com.denis.newdawn.$test
           done
       - uses: actions/upload-artifact@v4
         with:
-          name: NewDawn-1.5.0-beta.3
+          name: NewDawn-1.5.0-beta.4
           path: project/build/libs/*.jar
           if-no-files-found: error
       - name: Archive sources
-        run: cd project && zip -qr /tmp/NewDawn-1.5.0-beta.3-sources.zip src build.gradle gradle.properties settings.gradle NPC_BETA.md
+        run: cd project && zip -qr /tmp/NewDawn-1.5.0-beta.4-sources.zip src build.gradle gradle.properties settings.gradle NPC_BETA.md
       - uses: actions/upload-artifact@v4
         with:
-          name: NewDawn-1.5.0-beta.3-sources
-          path: /tmp/NewDawn-1.5.0-beta.3-sources.zip
+          name: NewDawn-1.5.0-beta.4-sources
+          path: /tmp/NewDawn-1.5.0-beta.4-sources.zip
