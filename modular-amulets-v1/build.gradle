@@ -28,3 +28,6 @@ tasks.named('check') { dependsOn 'testFusion' }
 
 // FusionTest is an executable test, not a JUnit class. check always executes testFusion.
 tasks.named('test') { enabled=false }
+
+tasks.register('testMotion', JavaExec) { dependsOn testClasses; classpath=sourceSets.test.runtimeClasspath; mainClass='dev.zunserz.amulets.MotionTest' }
+tasks.named('check') { dependsOn 'testMotion' }

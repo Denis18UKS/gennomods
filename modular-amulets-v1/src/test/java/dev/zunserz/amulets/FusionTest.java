@@ -12,6 +12,11 @@ public class FusionTest {
   var deep=red;for(int i=0;i<200;i++)deep=deep.fuse(deep);
   if(deep.mass().bitLength()!=201||deep.color()!=0xff0000||deep.effects().get("minecraft:strength")!=256)throw new AssertionError("deep fusion");
   if(purple.fuse(green).repel()!=12)throw new AssertionError("repel");
+  var off=purple.toggle("minecraft:strength",false);
+  if(off.active("minecraft:strength")||!off.active("minecraft:water_breathing")||off.color()!=purple.color()||!off.effects().equals(purple.effects()))throw new AssertionError("toggle preserves composition");
+  if(off.all(false).disabled().size()!=2||!off.all(true).disabled().isEmpty())throw new AssertionError("all toggle");
+  if(off.fuse(green).active("minecraft:strength")||!off.fuse(red).active("minecraft:strength"))throw new AssertionError("fusion respects disabled state");
+  if(green.toggle(CrystalData.CREEPER,false).active(CrystalData.CREEPER))throw new AssertionError("repel toggle");
   System.out.println("PASS: pigment/effect separation, recursive compression, arbitrary precision mass, level cap and repel");
  }
 }

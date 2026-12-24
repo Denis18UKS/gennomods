@@ -23,7 +23,8 @@ public final class AmuletPowers {
   Map<Holder<MobEffect>,Applied> owned=APPLIED.computeIfAbsent(p,k->new HashMap<>());
   // Clear only effects installed by this amulet, rather than other potion effects.
   for(var it=owned.entrySet().iterator();it.hasNext();){var e=it.next();var current=p.getEffect(e.getKey());String id=e.getKey().unwrapKey().map(k->k.location().toString()).orElse("");
-   if(d==null||!d.active(id)||d.effects().getOrDefault(id,0)-1!=e.getValue().amplifier()){
+   boolean periodic=id.equals("minecraft:absorption")&&power(d,"periodic_absorption")>0;
+   if(!periodic&&(d==null||!d.active(id)||d.effects().getOrDefault(id,0)-1!=e.getValue().amplifier())){
     if(current!=null&&current.getAmplifier()==e.getValue().amplifier()&&Math.abs(current.getDuration()-(e.getValue().until()-p.tickCount))<=2&&current.isAmbient()&&!current.isVisible())p.removeEffect(e.getKey());
     it.remove();
    }else if(current==null)it.remove();
@@ -51,7 +52,7 @@ public final class AmuletPowers {
    // Refund a portion of natural food exhaustion, without adding food points.
    var food=p.getFoodData();food.setExhaustion(Math.max(0,food.getExhaustionLevel()-.15f*power(d,"hunger_guard")));
   }
-  if(p.tickCount%200==0&&power(d,"periodic_absorption")>0)p.addEffect(new MobEffectInstance(MobEffects.ABSORPTION,200,Math.min(3,power(d,"periodic_absorption")-1),true,false,true));
+  if(p.tickCount%200==0&&power(d,"periodic_absorption")>0){int amp=Math.min(3,power(d,"periodic_absorption")-1);var current=p.getEffect(MobEffects.ABSORPTION);if(current==null||current.getAmplifier()<amp||current.getDuration()<30){p.addEffect(new MobEffectInstance(MobEffects.ABSORPTION,200,amp,true,false,true));owned.put(MobEffects.ABSORPTION,new Applied(amp,p.tickCount+200));}}
   if(p.tickCount%5!=0)return;
   int item=power(d,"item_magnet"),xp=power(d,"xp_magnet");
   if(item>0)for(ItemEntity e:p.serverLevel().getEntitiesOfClass(ItemEntity.class,p.getBoundingBox().inflate(3+item),x->x.isAlive()&&!x.hasPickUpDelay()))pull(e,p);

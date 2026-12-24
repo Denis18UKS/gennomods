@@ -3,7 +3,7 @@ import com.mojang.blaze3d.vertex.*;
 import net.minecraft.client.renderer.*;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
-import org.joml.*;
+import org.joml.Vector3f;
 import dev.zunserz.amulets.ModularAmulets;
 final class CordRenderer {
  private static final ResourceLocation TEX=ResourceLocation.fromNamespaceAndPath(ModularAmulets.ID,"textures/item/amulet_atlas.png");
