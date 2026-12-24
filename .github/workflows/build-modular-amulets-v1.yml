@@ -27,8 +27,8 @@ jobs:
       - name: Publish branch artifact
         run: |
           mkdir -p dist
-          cp modular-amulets-v1/build/libs/*.jar dist/ModularAmulets-1.0.0-alpha.1-NeoForge-1.21.1.jar
+          cp modular-amulets-v1/build/libs/*.jar dist/ModularAmulets-1.0.0-alpha.2-NeoForge-1.21.1.jar
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f dist/ModularAmulets-1.0.0-alpha.1-NeoForge-1.21.1.jar
+          git add -f dist/ModularAmulets-1.0.0-alpha.2-NeoForge-1.21.1.jar
           git diff --cached --quiet || (git commit -m "Publish Modular Amulets alpha jar [skip ci]" && git push origin HEAD:${GITHUB_REF_NAME})

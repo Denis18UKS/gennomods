@@ -32,11 +32,11 @@ public final class ClientSetup {
    pose.pushPose();
    human.body.translateAndRotate(pose);
    pose.translate(0,0.12,-0.175);
-   pose.mulPose(Axis.XP.rotationDegrees(180+m.pitch(partial)));
-   pose.mulPose(Axis.ZP.rotationDegrees(m.roll(partial)));
+   pose.mulPose(Axis.XP.rotationDegrees(180));
    pose.scale(0.65f,0.65f,0.65f);
-   Minecraft.getInstance().getItemRenderer().renderStatic(entity,stack,ItemDisplayContext.FIXED,false,pose,buffer,entity.level(),light,OverlayTexture.NO_OVERLAY,entity.getId());
-   pose.popPose();
+   AmuletRenderer.WORN_POSE.set(new float[]{m.pitch(partial),m.roll(partial)});
+   try{Minecraft.getInstance().getItemRenderer().renderStatic(entity,stack,ItemDisplayContext.FIXED,false,pose,buffer,entity.level(),light,OverlayTexture.NO_OVERLAY,entity.getId());}
+   finally{AmuletRenderer.WORN_POSE.remove();pose.popPose();}
   }
  }
 }

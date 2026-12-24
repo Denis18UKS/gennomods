@@ -6,6 +6,7 @@ def chunk(tag,data):return struct.pack(">I",len(data))+tag+data+struct.pack(">I"
 W=H=64
 # Neutral pixel-metal and directional faceted gem atlas; actual RGB supplied by renderer.
 def pixel(x,y):
+ if x==63 and y==63:return (255,255,255,255)
  if x<32:
   v=155+((x*13+y*7)%7)*7
   if x%8==0 or y%8==0:v=220
