@@ -1,0 +1,28 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "modularamulets:labradorite_shard"
+    },
+    {
+      "item": "modularamulets:labradorite_shard"
+    },
+    {
+      "item": "modularamulets:labradorite_shard"
+    },
+    {
+      "item": "modularamulets:labradorite_shard"
+    }
+  ],
+  "results": [
+    {
+      "id": "modularamulets:labradorite",
+      "chance": 0.25
+    },
+    {
+      "id": "modularamulets:labradorite_shard",
+      "count": 3,
+      "chance": 0.75
+    }
+  ]
+}

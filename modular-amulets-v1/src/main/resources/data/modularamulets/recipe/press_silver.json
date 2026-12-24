@@ -1,14 +1,37 @@
 {
-  "type": "create:pressing",
+  "type": "create:compacting",
   "ingredients": [
     {
+      "item": "modularamulets:crystal_blank"
+    },
+    {
       "item": "minecraft:ghast_tear"
+    },
+    {
+      "item": "minecraft:ghast_tear"
+    },
+    {
+      "item": "minecraft:ghast_tear"
+    },
+    {
+      "item": "minecraft:ghast_tear"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
     }
   ],
   "results": [
     {
       "id": "modularamulets:silver",
-      "count": 1
+      "chance": 0.1
+    },
+    {
+      "id": "modularamulets:silver_shard",
+      "count": 3,
+      "chance": 0.9
     }
   ]
 }

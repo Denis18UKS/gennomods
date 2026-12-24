@@ -1,0 +1,37 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "modularamulets:crystal_blank"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:netherite_scrap"
+    },
+    {
+      "item": "create:extendo_grip"
+    }
+  ],
+  "results": [
+    {
+      "id": "modularamulets:labradorite",
+      "chance": 0.08
+    },
+    {
+      "id": "modularamulets:labradorite_shard",
+      "count": 3,
+      "chance": 0.92
+    }
+  ]
+}

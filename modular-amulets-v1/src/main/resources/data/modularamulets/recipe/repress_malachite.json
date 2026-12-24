@@ -1,0 +1,28 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "modularamulets:malachite_shard"
+    },
+    {
+      "item": "modularamulets:malachite_shard"
+    },
+    {
+      "item": "modularamulets:malachite_shard"
+    },
+    {
+      "item": "modularamulets:malachite_shard"
+    }
+  ],
+  "results": [
+    {
+      "id": "modularamulets:malachite",
+      "chance": 0.25
+    },
+    {
+      "id": "modularamulets:malachite_shard",
+      "count": 3,
+      "chance": 0.75
+    }
+  ]
+}

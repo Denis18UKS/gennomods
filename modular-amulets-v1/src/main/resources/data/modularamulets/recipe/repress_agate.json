@@ -1,0 +1,28 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "modularamulets:agate_shard"
+    },
+    {
+      "item": "modularamulets:agate_shard"
+    },
+    {
+      "item": "modularamulets:agate_shard"
+    },
+    {
+      "item": "modularamulets:agate_shard"
+    }
+  ],
+  "results": [
+    {
+      "id": "modularamulets:agate",
+      "chance": 0.25
+    },
+    {
+      "id": "modularamulets:agate_shard",
+      "count": 3,
+      "chance": 0.75
+    }
+  ]
+}

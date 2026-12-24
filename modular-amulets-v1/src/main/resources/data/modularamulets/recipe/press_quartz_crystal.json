@@ -1,0 +1,61 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "modularamulets:crystal_blank"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:quartz_block"
+    },
+    {
+      "item": "minecraft:quartz_block"
+    },
+    {
+      "item": "minecraft:quartz_block"
+    },
+    {
+      "item": "minecraft:quartz_block"
+    },
+    {
+      "item": "minecraft:feather"
+    },
+    {
+      "item": "minecraft:feather"
+    },
+    {
+      "item": "minecraft:feather"
+    },
+    {
+      "item": "minecraft:feather"
+    },
+    {
+      "item": "minecraft:feather"
+    },
+    {
+      "item": "minecraft:feather"
+    },
+    {
+      "item": "minecraft:feather"
+    },
+    {
+      "item": "minecraft:feather"
+    }
+  ],
+  "results": [
+    {
+      "id": "modularamulets:quartz_crystal",
+      "chance": 0.25
+    },
+    {
+      "id": "modularamulets:quartz_crystal_shard",
+      "count": 3,
+      "chance": 0.75
+    }
+  ]
+}

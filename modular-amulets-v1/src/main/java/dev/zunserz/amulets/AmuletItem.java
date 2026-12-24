@@ -57,8 +57,8 @@ public final class AmuletItem extends Item implements GeoItem {
   CrystalData d=CrystalStacks.read(s);
   if(kind==Kind.PENDANT){lines.add(Component.translatable("tooltip.modularamulets.assemble").withStyle(ChatFormatting.GRAY));return;}
   lines.add(Component.literal(String.format("#%06X",d.color())).withColor(d.color()));
-  d.effects().forEach((id,n)->lines.add(Component.translatable("effect."+id.replace(':','.')).append(" "+n).withStyle(ChatFormatting.AQUA)));
-  if(d.repel()>0)lines.add(Component.translatable("tooltip.modularamulets.repel",d.repel()).withStyle(ChatFormatting.GREEN));
+  d.effects().forEach((id,n)->lines.add(SpecialNames.label(id).append(" "+n).withStyle(d.active(id)?ChatFormatting.AQUA:ChatFormatting.DARK_GRAY)));
+  if(d.repel()>0)lines.add(Component.translatable("tooltip.modularamulets.repel",d.repel()).withStyle(d.active(CrystalData.CREEPER)?ChatFormatting.GREEN:ChatFormatting.DARK_GRAY));
   if(kind==Kind.AMULET)lines.add(Component.translatable("tooltip.modularamulets.equip").withStyle(ChatFormatting.GRAY));
  }
 }

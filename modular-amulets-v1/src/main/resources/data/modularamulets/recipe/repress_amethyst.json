@@ -1,0 +1,28 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "modularamulets:amethyst_shard"
+    },
+    {
+      "item": "modularamulets:amethyst_shard"
+    },
+    {
+      "item": "modularamulets:amethyst_shard"
+    },
+    {
+      "item": "modularamulets:amethyst_shard"
+    }
+  ],
+  "results": [
+    {
+      "id": "modularamulets:amethyst",
+      "chance": 0.25
+    },
+    {
+      "id": "modularamulets:amethyst_shard",
+      "count": 3,
+      "chance": 0.75
+    }
+  ]
+}

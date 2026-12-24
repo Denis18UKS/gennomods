@@ -1,0 +1,28 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "modularamulets:topaz_shard"
+    },
+    {
+      "item": "modularamulets:topaz_shard"
+    },
+    {
+      "item": "modularamulets:topaz_shard"
+    },
+    {
+      "item": "modularamulets:topaz_shard"
+    }
+  ],
+  "results": [
+    {
+      "id": "modularamulets:topaz",
+      "chance": 0.25
+    },
+    {
+      "id": "modularamulets:topaz_shard",
+      "count": 3,
+      "chance": 0.75
+    }
+  ]
+}

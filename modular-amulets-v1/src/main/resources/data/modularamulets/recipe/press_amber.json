@@ -1,14 +1,46 @@
 {
-  "type": "create:pressing",
+  "type": "create:compacting",
   "ingredients": [
     {
+      "item": "modularamulets:crystal_blank"
+    },
+    {
+      "item": "minecraft:blaze_rod"
+    },
+    {
+      "item": "minecraft:blaze_rod"
+    },
+    {
+      "item": "minecraft:blaze_rod"
+    },
+    {
+      "item": "minecraft:blaze_rod"
+    },
+    {
       "item": "minecraft:magma_cream"
+    },
+    {
+      "item": "minecraft:magma_cream"
+    },
+    {
+      "item": "minecraft:magma_cream"
+    },
+    {
+      "item": "minecraft:magma_cream"
+    },
+    {
+      "item": "minecraft:diamond"
     }
   ],
   "results": [
     {
       "id": "modularamulets:amber",
-      "count": 1
+      "chance": 0.2
+    },
+    {
+      "id": "modularamulets:amber_shard",
+      "count": 3,
+      "chance": 0.8
     }
   ]
 }

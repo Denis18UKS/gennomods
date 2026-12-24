@@ -1,0 +1,28 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "modularamulets:opal_shard"
+    },
+    {
+      "item": "modularamulets:opal_shard"
+    },
+    {
+      "item": "modularamulets:opal_shard"
+    },
+    {
+      "item": "modularamulets:opal_shard"
+    }
+  ],
+  "results": [
+    {
+      "id": "modularamulets:opal",
+      "chance": 0.25
+    },
+    {
+      "id": "modularamulets:opal_shard",
+      "count": 3,
+      "chance": 0.75
+    }
+  ]
+}

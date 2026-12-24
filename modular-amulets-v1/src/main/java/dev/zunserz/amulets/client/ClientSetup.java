@@ -30,16 +30,20 @@ public final class ClientSetup {
    LivingEntity entity=ctx.entity();
    if(!ModularAmulets.isPrimarySlot(entity,ctx.identifier(),ctx.index()))return;
    AmuletMotion m=motions.computeIfAbsent(entity,e->new AmuletMotion());
-   m.sample(entity.tickCount,entity.getX(),entity.getY(),entity.getZ(),entity.yBodyRot,entity.isShiftKeyDown(),entity.isFallFlying());
+   m.sample(entity.tickCount,entity.getX(),entity.getY(),entity.getZ(),entity.yBodyRot,(float)Math.toDegrees(human.body.xRot),entity.isFallFlying());
    pose.pushPose();
    human.body.translateAndRotate(pose);
-   // Model Y points upward, humanoid body Y downward. Rotate Z, not X.
-   // Reserve clearance for the rear crown and swinging pendant, outside armor.
-   pose.translate(0,0.48,entity.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).isEmpty()?-0.32:-0.39);
-   pose.mulPose(Axis.ZP.rotationDegrees(180));
-   pose.scale(0.50f,0.50f,0.50f);
-   // Cancel GeckoLib item-origin translation; no vanilla FIXED transform.
-   pose.translate(-0.5,-0.51,-0.5);
+   boolean armor=!entity.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).isEmpty();
+   float front=armor?-.34f:-.27f;
+   float pitch=m.pitch(partial),roll=m.roll(partial);
+   // Cord follows the neck and terminates at the moving suspension point.
+   org.joml.Vector3f pivot=new org.joml.Vector3f((float)Math.sin(Math.toRadians(roll))*.035f,.19f-(float)Math.sin(Math.toRadians(pitch))*.035f,front-(float)Math.sin(Math.toRadians(pitch))*.05f);
+   CordRenderer.render(pose,buffer,light,front,pivot);
+   pose.translate(pivot.x,pivot.y,pivot.z);
+   pose.mulPose(Axis.XP.rotationDegrees(-pitch));
+   pose.mulPose(Axis.ZP.rotationDegrees(roll+180));
+   pose.scale(.60f,.60f,.60f);
+   pose.translate(-.5,-.51-8.5/16.0,-.5);
    AmuletRenderer.WORN_POSE.set(new float[]{m.pitch(partial),m.roll(partial)});
    try{renderer.renderByItem(stack,ItemDisplayContext.FIXED,pose,buffer,light,OverlayTexture.NO_OVERLAY);}
    finally{AmuletRenderer.WORN_POSE.remove();pose.popPose();}

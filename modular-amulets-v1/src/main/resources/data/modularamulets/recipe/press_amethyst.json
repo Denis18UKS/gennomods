@@ -1,14 +1,52 @@
 {
-  "type": "create:pressing",
+  "type": "create:compacting",
   "ingredients": [
     {
-      "item": "minecraft:amethyst_block"
+      "item": "modularamulets:crystal_blank"
+    },
+    {
+      "item": "minecraft:amethyst_shard"
+    },
+    {
+      "item": "minecraft:amethyst_shard"
+    },
+    {
+      "item": "minecraft:amethyst_shard"
+    },
+    {
+      "item": "minecraft:amethyst_shard"
+    },
+    {
+      "item": "minecraft:amethyst_shard"
+    },
+    {
+      "item": "minecraft:amethyst_shard"
+    },
+    {
+      "item": "minecraft:amethyst_shard"
+    },
+    {
+      "item": "minecraft:amethyst_shard"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:golden_carrot"
     }
   ],
   "results": [
     {
       "id": "modularamulets:amethyst",
-      "count": 1
+      "chance": 0.15
+    },
+    {
+      "id": "modularamulets:amethyst_shard",
+      "count": 3,
+      "chance": 0.85
     }
   ]
 }

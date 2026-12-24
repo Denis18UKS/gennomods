@@ -1,0 +1,28 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "modularamulets:sapphire_shard"
+    },
+    {
+      "item": "modularamulets:sapphire_shard"
+    },
+    {
+      "item": "modularamulets:sapphire_shard"
+    },
+    {
+      "item": "modularamulets:sapphire_shard"
+    }
+  ],
+  "results": [
+    {
+      "id": "modularamulets:sapphire",
+      "chance": 0.25
+    },
+    {
+      "id": "modularamulets:sapphire_shard",
+      "count": 3,
+      "chance": 0.75
+    }
+  ]
+}

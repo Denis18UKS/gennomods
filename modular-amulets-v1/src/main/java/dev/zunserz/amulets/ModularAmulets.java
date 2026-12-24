@@ -25,32 +25,53 @@ public final class ModularAmulets {
  public static final DeferredItem<AmuletItem> PENDANT=ITEMS.register("pendant",()->new AmuletItem(AmuletItem.Kind.PENDANT,BLANK));
  public static final DeferredItem<AmuletItem> AMULET=ITEMS.register("amulet",()->new AmuletItem(AmuletItem.Kind.AMULET,BLANK));
  public static final DeferredItem<AmuletItem> CRYSTAL=ITEMS.register("crystal",()->new AmuletItem(AmuletItem.Kind.CRYSTAL,BLANK));
- private static final List<DeferredItem<AmuletItem>> BASES=new ArrayList<>();
- public static final DeferredItem<AmuletItem> RUBY=crystal("ruby",0xff2038,"strength",0);
- public static final DeferredItem<AmuletItem> SAPPHIRE=crystal("sapphire",0x164eff,"water_breathing",0);
- public static final DeferredItem<AmuletItem> EMERALD=crystal("emerald",0x21d94f,"regeneration",0);
- public static final DeferredItem<AmuletItem> AMETHYST=crystal("amethyst",0xa435ed,"night_vision",12);
- public static final DeferredItem<AmuletItem> AMBER=crystal("amber",0xffa01b,"fire_resistance",0);
- public static final DeferredItem<AmuletItem> AQUAMARINE=crystal("aquamarine",0x24d9ed,"speed",0);
- public static final DeferredItem<AmuletItem> DIAMOND=crystal("diamond",0xd8f5ff,"resistance",0);
- public static final DeferredItem<AmuletItem> ONYX=crystal("onyx",0x483948,"",16);
- public static final DeferredItem<AmuletItem> TOPAZ=crystal("topaz",0xffdf2d,"haste",0);
- public static final DeferredItem<AmuletItem> JADE=crystal("jade",0xa0e743,"jump_boost",0);
- public static final DeferredItem<AmuletItem> MOONSTONE=crystal("moonstone",0x87b8ff,"slow_falling",0);
- public static final DeferredItem<AmuletItem> SUNSTONE=crystal("sunstone",0xffc857,"luck",0);
- public static final DeferredItem<AmuletItem> SILVER=crystal("silver",0xc6c9d6,"invisibility",0);
- private static DeferredItem<AmuletItem> crystal(String id,int color,String effect,int repel){
-  var item=ITEMS.register(id,()->new AmuletItem(AmuletItem.Kind.CRYSTAL,CrystalData.of(color,effect.isEmpty()?Map.of():Map.of("minecraft:"+effect,1),repel)));
-  BASES.add(item);return item;
+ public record GemType(String id,DeferredItem<AmuletItem> item,DeferredItem<Item> shard,int chance) {}
+ public static final List<GemType> GEMS=new ArrayList<>();
+ public static final DeferredItem<Item> BLANK_GEM=ITEMS.register("crystal_blank",()->new Item(new Item.Properties()));
+ public static final DeferredItem<AmuletItem> RUBY=crystal("ruby",0xff2038,"minecraft:strength",0,15);
+ public static final DeferredItem<AmuletItem> SAPPHIRE=crystal("sapphire",0x164eff,"minecraft:water_breathing",0,25);
+ public static final DeferredItem<AmuletItem> EMERALD=crystal("emerald",0x21d94f,"minecraft:regeneration",0,15);
+ public static final DeferredItem<AmuletItem> AMETHYST=crystal("amethyst",0xa435ed,"minecraft:night_vision",12,15);
+ public static final DeferredItem<AmuletItem> AMBER=crystal("amber",0xffa01b,"minecraft:fire_resistance",0,20);
+ public static final DeferredItem<AmuletItem> AQUAMARINE=crystal("aquamarine",0x24d9ed,"minecraft:speed",0,25);
+ public static final DeferredItem<AmuletItem> DIAMOND=crystal("diamond",0xd8f5ff,"minecraft:resistance",0,10);
+ public static final DeferredItem<AmuletItem> ONYX=crystal("onyx",0x483948,"",16,15);
+ public static final DeferredItem<AmuletItem> TOPAZ=crystal("topaz",0xffdf2d,"minecraft:haste",0,20);
+ public static final DeferredItem<AmuletItem> JADE=crystal("jade",0xa0e743,"minecraft:jump_boost",0,30);
+ public static final DeferredItem<AmuletItem> MOONSTONE=crystal("moonstone",0x87b8ff,"minecraft:slow_falling",0,20);
+ public static final DeferredItem<AmuletItem> SUNSTONE=crystal("sunstone",0xffc857,"minecraft:luck",0,15);
+ public static final DeferredItem<AmuletItem> SILVER=crystal("silver",0xc6c9d6,"minecraft:invisibility",0,10);
+ public static final DeferredItem<AmuletItem> GARNET=crystal("garnet",0x9f173a,"modularamulets:kill_heal",0,12);
+ public static final DeferredItem<AmuletItem> TOURMALINE=crystal("tourmaline",0x32cccc,"modularamulets:item_magnet",0,20);
+ public static final DeferredItem<AmuletItem> OPAL=crystal("opal",0xe8e5e2,"modularamulets:xp_magnet",0,20);
+ public static final DeferredItem<AmuletItem> CITRINE=crystal("citrine",0xe88f35,"modularamulets:hunger_guard",0,15);
+ public static final DeferredItem<AmuletItem> QUARTZ_CRYSTAL=crystal("quartz_crystal",0xf4fcff,"modularamulets:fall_guard",0,25);
+ public static final DeferredItem<AmuletItem> TANZANITE=crystal("tanzanite",0x7548c8,"modularamulets:levitation_guard",0,15);
+ public static final DeferredItem<AmuletItem> LAZURITE=crystal("lazurite",0x399bd9,"modularamulets:swim",0,25);
+ public static final DeferredItem<AmuletItem> AGATE=crystal("agate",0xcfb88f,"modularamulets:knockback_guard",0,20);
+ public static final DeferredItem<AmuletItem> RHODONITE=crystal("rhodonite",0xd4468b,"minecraft:health_boost",0,10);
+ public static final DeferredItem<AmuletItem> LARIMAR=crystal("larimar",0x9bdce8,"modularamulets:freeze_guard",0,30);
+ public static final DeferredItem<AmuletItem> LABRADORITE=crystal("labradorite",0x686583,"modularamulets:reach",0,8);
+ public static final DeferredItem<AmuletItem> MALACHITE=crystal("malachite",0x8fcd4c,"modularamulets:poison_guard",0,15);
+ public static final DeferredItem<AmuletItem> HELIODOR=crystal("heliodor",0xf0c63c,"modularamulets:xp_bonus",0,10);
+ public static final DeferredItem<AmuletItem> ALEXANDRITE=crystal("alexandrite",0x753ca8,"modularamulets:repel_phantoms",0,8);
+ public static final DeferredItem<AmuletItem> MORGANITE=crystal("morganite",0xeaaec4,"modularamulets:periodic_absorption",0,5);
+ private static DeferredItem<AmuletItem> crystal(String id,int color,String effect,int repel,int chance){
+  var item=ITEMS.register(id,()->new AmuletItem(AmuletItem.Kind.CRYSTAL,CrystalData.of(color,effect.isEmpty()?Map.of():Map.of(effect,1),repel)));
+  var shard=ITEMS.register(id+"_shard",()->new Item(new Item.Properties()));
+  GEMS.add(new GemType(id,item,shard,chance));return item;
  }
  public ModularAmulets(IEventBus bus){
   ITEMS.register(bus);bus.addListener(this::tab);bus.addListener(this::commonSetup);
   NeoForge.EVENT_BUS.addListener(AmuletCommands::register);
   NeoForge.EVENT_BUS.addListener(this::tick);
+  NeoForge.EVENT_BUS.addListener(AmuletPowers::death);
+  NeoForge.EVENT_BUS.addListener(AmuletPowers::experience);
+  NeoForge.EVENT_BUS.addListener(AmuletPowers::fall);
  }
  private void tab(BuildCreativeModeTabContentsEvent event){
   if(event.getTabKey()==CreativeModeTabs.TOOLS_AND_UTILITIES){
-   event.accept(PENDANT.get());for(var x:BASES)event.accept(x.get());
+   event.accept(PENDANT.get());event.accept(BLANK_GEM.get());for(var x:GEMS){event.accept(x.item().get());event.accept(x.shard().get());}
    event.accept(CrystalStacks.write(new ItemStack(AMULET.get()),AMETHYST.get().preset()));
   }
  }
@@ -64,7 +85,7 @@ public final class ModularAmulets {
   });
  }
  private static int slotPriority(String id){return switch(id){case "amulet"->0;case "charm"->1;case "necklace"->2;default->3;};}
- private static Optional<top.theillusivec4.curios.api.SlotResult> primary(net.minecraft.world.entity.LivingEntity entity){
+ public static Optional<top.theillusivec4.curios.api.SlotResult> primary(net.minecraft.world.entity.LivingEntity entity){
   return CuriosApi.getCuriosInventory(entity).flatMap(h->h.findCurios(AMULET.get()).stream()
    .filter(s->slotPriority(s.slotContext().identifier())<3&&h.isSlotActive(s.slotContext().identifier(),s.slotContext().index()))
    .min(Comparator.<top.theillusivec4.curios.api.SlotResult>comparingInt(s->slotPriority(s.slotContext().identifier())).thenComparingInt(s->s.slotContext().index())));
@@ -74,27 +95,7 @@ public final class ModularAmulets {
  }
  public static Optional<ItemStack> worn(ServerPlayer p){return primary(p).map(s->s.stack());}
  private void tick(PlayerTickEvent.Post event){
-  if(!(event.getEntity() instanceof ServerPlayer p)||p.isSpectator()||p.tickCount%10!=0)return;
-  worn(p).ifPresent(stack->{
-   CrystalData d=CrystalStacks.read(stack);
-   if(p.tickCount%20==0)d.effects().forEach((id,level)->{
-    ResourceLocation loc=ResourceLocation.tryParse(id);if(loc==null)return;
-    BuiltInRegistries.MOB_EFFECT.getHolder(ResourceKey.create(Registries.MOB_EFFECT,loc)).ifPresent(effect->{
-      var current=p.getEffect(effect);
-      if(current==null||current.getAmplifier()<level-1||current.getAmplifier()==level-1&&current.getDuration()<230)
-        p.addEffect(new MobEffectInstance(effect,260,level-1,true,false,true));
-    });
-   });
-   if(d.repel()>0){
-    for(Creeper c:p.serverLevel().getEntitiesOfClass(Creeper.class,p.getBoundingBox().inflate(d.repel()),x->x.distanceToSqr(p)<(double)d.repel()*d.repel()&&!x.isIgnited())){
-     if(c.getTarget()==p)c.setTarget(null);
-     if(c.getTarget()!=null)continue;
-     c.setSwellDir(-1);
-     Vec3 direction=c.position().subtract(p.position());if(direction.horizontalDistanceSqr()<0.01)direction=new Vec3(1,0,0);
-     Vec3 dest=c.position().add(direction.multiply(1,0,1).normalize().scale(6));
-     c.getNavigation().moveTo(dest.x,dest.y,dest.z,1.3);
-    }
-   }
-  });
+  if(!(event.getEntity() instanceof ServerPlayer p))return;
+  AmuletPowers.tick(p,p.isSpectator()?null:worn(p).map(CrystalStacks::read).orElse(null));
  }
 }

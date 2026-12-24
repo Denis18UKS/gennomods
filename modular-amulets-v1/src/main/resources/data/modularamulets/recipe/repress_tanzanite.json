@@ -1,0 +1,28 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "modularamulets:tanzanite_shard"
+    },
+    {
+      "item": "modularamulets:tanzanite_shard"
+    },
+    {
+      "item": "modularamulets:tanzanite_shard"
+    },
+    {
+      "item": "modularamulets:tanzanite_shard"
+    }
+  ],
+  "results": [
+    {
+      "id": "modularamulets:tanzanite",
+      "chance": 0.25
+    },
+    {
+      "id": "modularamulets:tanzanite_shard",
+      "count": 3,
+      "chance": 0.75
+    }
+  ]
+}

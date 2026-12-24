@@ -1,0 +1,28 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "modularamulets:aquamarine_shard"
+    },
+    {
+      "item": "modularamulets:aquamarine_shard"
+    },
+    {
+      "item": "modularamulets:aquamarine_shard"
+    },
+    {
+      "item": "modularamulets:aquamarine_shard"
+    }
+  ],
+  "results": [
+    {
+      "id": "modularamulets:aquamarine",
+      "chance": 0.25
+    },
+    {
+      "id": "modularamulets:aquamarine_shard",
+      "count": 3,
+      "chance": 0.75
+    }
+  ]
+}

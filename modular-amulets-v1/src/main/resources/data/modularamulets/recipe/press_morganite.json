@@ -1,0 +1,31 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "modularamulets:crystal_blank"
+    },
+    {
+      "item": "minecraft:diamond_block"
+    },
+    {
+      "item": "minecraft:netherite_scrap"
+    },
+    {
+      "item": "minecraft:golden_apple"
+    },
+    {
+      "item": "minecraft:golden_apple"
+    }
+  ],
+  "results": [
+    {
+      "id": "modularamulets:morganite",
+      "chance": 0.05
+    },
+    {
+      "id": "modularamulets:morganite_shard",
+      "count": 3,
+      "chance": 0.95
+    }
+  ]
+}

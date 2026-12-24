@@ -1,0 +1,28 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "modularamulets:amber_shard"
+    },
+    {
+      "item": "modularamulets:amber_shard"
+    },
+    {
+      "item": "modularamulets:amber_shard"
+    },
+    {
+      "item": "modularamulets:amber_shard"
+    }
+  ],
+  "results": [
+    {
+      "id": "modularamulets:amber",
+      "chance": 0.25
+    },
+    {
+      "id": "modularamulets:amber_shard",
+      "count": 3,
+      "chance": 0.75
+    }
+  ]
+}

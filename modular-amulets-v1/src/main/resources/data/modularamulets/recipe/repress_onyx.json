@@ -1,0 +1,28 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "modularamulets:onyx_shard"
+    },
+    {
+      "item": "modularamulets:onyx_shard"
+    },
+    {
+      "item": "modularamulets:onyx_shard"
+    },
+    {
+      "item": "modularamulets:onyx_shard"
+    }
+  ],
+  "results": [
+    {
+      "id": "modularamulets:onyx",
+      "chance": 0.25
+    },
+    {
+      "id": "modularamulets:onyx_shard",
+      "count": 3,
+      "chance": 0.75
+    }
+  ]
+}

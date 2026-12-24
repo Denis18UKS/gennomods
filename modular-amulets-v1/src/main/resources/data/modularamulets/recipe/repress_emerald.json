@@ -1,0 +1,28 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "modularamulets:emerald_shard"
+    },
+    {
+      "item": "modularamulets:emerald_shard"
+    },
+    {
+      "item": "modularamulets:emerald_shard"
+    },
+    {
+      "item": "modularamulets:emerald_shard"
+    }
+  ],
+  "results": [
+    {
+      "id": "modularamulets:emerald",
+      "chance": 0.25
+    },
+    {
+      "id": "modularamulets:emerald_shard",
+      "count": 3,
+      "chance": 0.75
+    }
+  ]
+}

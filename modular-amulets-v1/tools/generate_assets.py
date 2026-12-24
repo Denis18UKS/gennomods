@@ -78,3 +78,13 @@ save("animations/amulet.animation.json",{"format_version":"1.8.0","animations":a
 # Validate all exported geometry/animation data before Gradle packs it.
 for path in root.rglob("*.json"):json.loads(path.read_text())
 print("Generated 3 modular GeckoLib models, 11 animation clips and atlas")
+
+# Individual shard icons, generated from the same palette.
+PALETTE={"ruby":16719928,"sapphire":1462015,"emerald":2218319,"amethyst":10761709,"amber":16752667,"aquamarine":2415085,"diamond":14218751,"onyx":4733256,"topaz":16768813,"jade":10544963,"moonstone":8894719,"sunstone":16762967,"silver":13027798,"garnet":10426170,"tourmaline":3329228,"opal":15263202,"citrine":15241013,"quartz_crystal":16055551,"tanzanite":7686344,"lazurite":3775449,"agate":13613199,"rhodonite":13911691,"larimar":10214632,"labradorite":6841731,"malachite":9424204,"heliodor":15779388,"alexandrite":7683240,"morganite":15380164,"blank":13544056}
+for name,col in PALETTE.items():
+ def shard_pixel(x,y):
+  if not (3<=y<=13 and max(2,7-y//2)<=x<=min(13,17-y//2)):return (0,0,0,0)
+  v=1.0 if x+y<13 else .72 if x<8 else .48
+  return tuple(min(255,int(((col>>s)&255)*v+35)) for s in (16,8,0))+(255,)
+ data=b"".join(b"\0"+bytes(c for x in range(16) for c in shard_pixel(x,y)) for y in range(16))
+ p=root/("textures/item/shards/"+name+".png");p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",struct.pack(">IIBBBBB",16,16,8,6,0,0,0))+chunk(b"IDAT",zlib.compress(data))+chunk(b"IEND",b""))

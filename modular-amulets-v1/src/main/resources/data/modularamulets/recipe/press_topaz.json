@@ -1,14 +1,28 @@
 {
-  "type": "create:pressing",
+  "type": "create:compacting",
   "ingredients": [
     {
+      "item": "modularamulets:crystal_blank"
+    },
+    {
       "item": "minecraft:gold_block"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
     }
   ],
   "results": [
     {
       "id": "modularamulets:topaz",
-      "count": 1
+      "chance": 0.2
+    },
+    {
+      "id": "modularamulets:topaz_shard",
+      "count": 3,
+      "chance": 0.8
     }
   ]
 }

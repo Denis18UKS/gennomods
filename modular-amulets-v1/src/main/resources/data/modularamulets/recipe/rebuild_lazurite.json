@@ -1,0 +1,20 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "pattern": [
+    "SSS",
+    "SSS",
+    "SSS"
+  ],
+  "key": {
+    "S": {
+      "item": "modularamulets:lazurite_shard"
+    }
+  },
+  "result": {
+    "id": "modularamulets:lazurite",
+    "count": 1
+  },
+  "show_notification": false
+}

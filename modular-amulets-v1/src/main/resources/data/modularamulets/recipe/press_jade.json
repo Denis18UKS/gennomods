@@ -1,14 +1,31 @@
 {
-  "type": "create:pressing",
+  "type": "create:compacting",
   "ingredients": [
     {
+      "item": "modularamulets:crystal_blank"
+    },
+    {
       "item": "minecraft:slime_block"
+    },
+    {
+      "item": "minecraft:slime_block"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
     }
   ],
   "results": [
     {
       "id": "modularamulets:jade",
-      "count": 1
+      "chance": 0.3
+    },
+    {
+      "id": "modularamulets:jade_shard",
+      "count": 3,
+      "chance": 0.7
     }
   ]
 }

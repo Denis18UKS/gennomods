@@ -21,6 +21,18 @@ public abstract class BasinRecipeMixin {
  at=@At(value="INVOKE",target="Lcom/simibubi/create/content/processing/basin/BasinBlockEntity;acceptOutputs(Ljava/util/List;Ljava/util/List;Z)Z"),require=1)
  private static boolean modularamulets$dynamicResult(BasinBlockEntity basin,List<ItemStack> outputs,List<FluidStack> fluids,boolean simulate,
       BasinBlockEntity original,Recipe<?> recipe,boolean test){
+  if(simulate&&recipe.getType()==AllRecipeTypes.COMPACTING.getType()&&recipe instanceof BasinRecipe br){
+   var roll=br.getRollableResults();
+   if(roll.size()==2){
+    for(var gem:ModularAmulets.GEMS){
+     if(!roll.get(0).getStack().is(gem.item().get())||!roll.get(1).getStack().is(gem.shard().get()))continue;
+     ItemStack success=roll.get(0).getStack(),failure=roll.get(1).getStack();
+     if(test){return basin.acceptOutputs(List.of(success),fluids,true)&&basin.acceptOutputs(List.of(failure.copyWithCount(3)),fluids,true);}
+     boolean ok=basin.getLevel().random.nextFloat()<roll.get(0).getChance();
+     outputs.clear();outputs.add(ok?success:failure.copyWithCount(1+basin.getLevel().random.nextInt(3)));break;
+    }
+   }
+  }
   if(simulate&&recipe.getType()==AllRecipeTypes.COMPACTING.getType()&&
      recipe.getIngredients().size()==2&&outputs.size()==1&&outputs.get(0).is(ModularAmulets.CRYSTAL.get())){
    IItemHandler items=basin.getLevel().getCapability(Capabilities.ItemHandler.BLOCK,basin.getBlockPos(),null);

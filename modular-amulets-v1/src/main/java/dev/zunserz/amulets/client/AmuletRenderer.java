@@ -19,14 +19,18 @@ public final class AmuletRenderer extends GeoItemRenderer<AmuletItem> {
   var stack=getCurrentItemStack();
   if(stack!=null){
    CrystalData d=CrystalStacks.read(stack);
-   if(bone.getName().startsWith("gem")){color=0xff000000|d.color();light=Math.max(light,0x00b000b0);}
+   if(bone.getName().startsWith("gem")){
+    color=0xaa000000|d.color();
+    if(d.mass().compareTo(java.math.BigInteger.ONE)>0){float[] h=java.awt.Color.RGBtoHSB((color>>16)&255,(color>>8)&255,color&255,null);float t=(float)(System.nanoTime()%8000000000L)/8000000000f;int rgb=java.awt.Color.HSBtoRGB(h[0]+.055f*(float)Math.sin(t*6.283),h[1],h[2]);color=0xaa000000|(rgb&0xffffff);}
+    type=RenderType.entityTranslucent(getTextureLocation(item));buffer=buffers.getBuffer(type);light=Math.max(light,0x00b000b0);
+   }
    else if(bone.getName().startsWith("frame")||bone.getName().startsWith("chain"))color=0xff000000|d.frame();
   }
+  if(WORN_POSE.get()!=null&&bone.getName().equals("chain_fixed"))return;
   float rx=bone.getRotX(),rz=bone.getRotZ();
   float[] motion=WORN_POSE.get();
   if(motion!=null&&bone.getName().equals("sway")){
-   bone.setRotX(rx+(float)Math.toRadians(motion[0]));
-   bone.setRotZ(rz+(float)Math.toRadians(motion[1]));
+   bone.setRotX(0);bone.setRotZ(0);
   }
   try{super.renderRecursively(pose,item,bone,type,buffers,buffer,rerender,partial,light,overlay,color);}
   finally{bone.setRotX(rx);bone.setRotZ(rz);}

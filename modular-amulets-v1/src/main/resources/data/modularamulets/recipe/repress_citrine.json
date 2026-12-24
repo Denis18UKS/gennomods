@@ -1,0 +1,28 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "modularamulets:citrine_shard"
+    },
+    {
+      "item": "modularamulets:citrine_shard"
+    },
+    {
+      "item": "modularamulets:citrine_shard"
+    },
+    {
+      "item": "modularamulets:citrine_shard"
+    }
+  ],
+  "results": [
+    {
+      "id": "modularamulets:citrine",
+      "chance": 0.25
+    },
+    {
+      "id": "modularamulets:citrine_shard",
+      "count": 3,
+      "chance": 0.75
+    }
+  ]
+}

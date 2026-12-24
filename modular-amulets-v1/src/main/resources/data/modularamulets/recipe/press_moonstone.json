@@ -1,14 +1,37 @@
 {
-  "type": "create:pressing",
+  "type": "create:compacting",
   "ingredients": [
     {
+      "item": "modularamulets:crystal_blank"
+    },
+    {
       "item": "minecraft:phantom_membrane"
+    },
+    {
+      "item": "minecraft:phantom_membrane"
+    },
+    {
+      "item": "minecraft:phantom_membrane"
+    },
+    {
+      "item": "minecraft:phantom_membrane"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
     }
   ],
   "results": [
     {
       "id": "modularamulets:moonstone",
-      "count": 1
+      "chance": 0.2
+    },
+    {
+      "id": "modularamulets:moonstone_shard",
+      "count": 3,
+      "chance": 0.8
     }
   ]
 }

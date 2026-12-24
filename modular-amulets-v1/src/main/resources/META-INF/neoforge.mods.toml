@@ -3,7 +3,7 @@ loaderVersion="[4,)"
 license="All Rights Reserved"
 [[mods]]
 modId="modularamulets"
-version="1.0.0-alpha.3"
+version="1.0.0-alpha.4"
 displayName="Modular Amulets"
 description="Modular faceted crystals, mechanical compression and wearable animated pendants."
 [[mixins]]

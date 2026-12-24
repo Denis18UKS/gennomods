@@ -1,0 +1,638 @@
+[
+  {
+    "id": "ruby",
+    "name": "Рубин",
+    "chance": 15,
+    "ingredients": [
+      [
+        "modularamulets:crystal_blank",
+        1
+      ],
+      [
+        "minecraft:diamond",
+        4
+      ],
+      [
+        "minecraft:redstone",
+        8
+      ]
+    ],
+    "shardPressChance": 25
+  },
+  {
+    "id": "sapphire",
+    "name": "Сапфир",
+    "chance": 25,
+    "ingredients": [
+      [
+        "modularamulets:crystal_blank",
+        1
+      ],
+      [
+        "minecraft:diamond",
+        4
+      ],
+      [
+        "minecraft:lapis_block",
+        2
+      ]
+    ],
+    "shardPressChance": 25
+  },
+  {
+    "id": "emerald",
+    "name": "Изумруд",
+    "chance": 15,
+    "ingredients": [
+      [
+        "modularamulets:crystal_blank",
+        1
+      ],
+      [
+        "minecraft:emerald",
+        4
+      ],
+      [
+        "minecraft:diamond",
+        1
+      ],
+      [
+        "minecraft:golden_apple",
+        1
+      ]
+    ],
+    "shardPressChance": 25
+  },
+  {
+    "id": "amethyst",
+    "name": "Аметист ночного зрения",
+    "chance": 15,
+    "ingredients": [
+      [
+        "modularamulets:crystal_blank",
+        1
+      ],
+      [
+        "minecraft:amethyst_shard",
+        8
+      ],
+      [
+        "minecraft:diamond",
+        2
+      ],
+      [
+        "minecraft:golden_carrot",
+        1
+      ]
+    ],
+    "shardPressChance": 25
+  },
+  {
+    "id": "amber",
+    "name": "Янтарь",
+    "chance": 20,
+    "ingredients": [
+      [
+        "modularamulets:crystal_blank",
+        1
+      ],
+      [
+        "minecraft:blaze_rod",
+        4
+      ],
+      [
+        "minecraft:magma_cream",
+        4
+      ],
+      [
+        "minecraft:diamond",
+        1
+      ]
+    ],
+    "shardPressChance": 25
+  },
+  {
+    "id": "aquamarine",
+    "name": "Аквамарин",
+    "chance": 25,
+    "ingredients": [
+      [
+        "modularamulets:crystal_blank",
+        1
+      ],
+      [
+        "minecraft:prismarine_crystals",
+        8
+      ],
+      [
+        "minecraft:diamond",
+        2
+      ]
+    ],
+    "shardPressChance": 25
+  },
+  {
+    "id": "diamond",
+    "name": "Алмазный кристалл",
+    "chance": 10,
+    "ingredients": [
+      [
+        "modularamulets:crystal_blank",
+        1
+      ],
+      [
+        "minecraft:diamond_block",
+        1
+      ],
+      [
+        "minecraft:netherite_scrap",
+        1
+      ]
+    ],
+    "shardPressChance": 25
+  },
+  {
+    "id": "onyx",
+    "name": "Оникс",
+    "chance": 15,
+    "ingredients": [
+      [
+        "modularamulets:crystal_blank",
+        1
+      ],
+      [
+        "minecraft:obsidian",
+        8
+      ],
+      [
+        "minecraft:ender_pearl",
+        4
+      ],
+      [
+        "minecraft:diamond",
+        1
+      ]
+    ],
+    "shardPressChance": 25
+  },
+  {
+    "id": "topaz",
+    "name": "Топаз",
+    "chance": 20,
+    "ingredients": [
+      [
+        "modularamulets:crystal_blank",
+        1
+      ],
+      [
+        "minecraft:gold_block",
+        1
+      ],
+      [
+        "minecraft:diamond",
+        2
+      ]
+    ],
+    "shardPressChance": 25
+  },
+  {
+    "id": "jade",
+    "name": "Нефрит",
+    "chance": 30,
+    "ingredients": [
+      [
+        "modularamulets:crystal_blank",
+        1
+      ],
+      [
+        "minecraft:slime_block",
+        2
+      ],
+      [
+        "minecraft:diamond",
+        2
+      ]
+    ],
+    "shardPressChance": 30
+  },
+  {
+    "id": "moonstone",
+    "name": "Лунный камень",
+    "chance": 20,
+    "ingredients": [
+      [
+        "modularamulets:crystal_blank",
+        1
+      ],
+      [
+        "minecraft:phantom_membrane",
+        4
+      ],
+      [
+        "minecraft:diamond",
+        2
+      ]
+    ],
+    "shardPressChance": 25
+  },
+  {
+    "id": "sunstone",
+    "name": "Солнечный камень",
+    "chance": 15,
+    "ingredients": [
+      [
+        "modularamulets:crystal_blank",
+        1
+      ],
+      [
+        "minecraft:rabbit_foot",
+        4
+      ],
+      [
+        "minecraft:gold_block",
+        1
+      ]
+    ],
+    "shardPressChance": 25
+  },
+  {
+    "id": "silver",
+    "name": "Серебристый кристалл",
+    "chance": 10,
+    "ingredients": [
+      [
+        "modularamulets:crystal_blank",
+        1
+      ],
+      [
+        "minecraft:ghast_tear",
+        4
+      ],
+      [
+        "minecraft:diamond",
+        2
+      ]
+    ],
+    "shardPressChance": 25
+  },
+  {
+    "id": "garnet",
+    "name": "Гранат",
+    "chance": 12,
+    "ingredients": [
+      [
+        "modularamulets:crystal_blank",
+        1
+      ],
+      [
+        "minecraft:diamond",
+        3
+      ],
+      [
+        "minecraft:ghast_tear",
+        2
+      ],
+      [
+        "minecraft:golden_apple",
+        1
+      ]
+    ],
+    "shardPressChance": 25
+  },
+  {
+    "id": "tourmaline",
+    "name": "Турмалин",
+    "chance": 20,
+    "ingredients": [
+      [
+        "modularamulets:crystal_blank",
+        1
+      ],
+      [
+        "minecraft:diamond",
+        2
+      ],
+      [
+        "minecraft:ender_pearl",
+        4
+      ],
+      [
+        "minecraft:iron_block",
+        2
+      ]
+    ],
+    "shardPressChance": 25
+  },
+  {
+    "id": "opal",
+    "name": "Опал",
+    "chance": 20,
+    "ingredients": [
+      [
+        "modularamulets:crystal_blank",
+        1
+      ],
+      [
+        "minecraft:diamond",
+        2
+      ],
+      [
+        "minecraft:experience_bottle",
+        4
+      ],
+      [
+        "minecraft:quartz",
+        8
+      ]
+    ],
+    "shardPressChance": 25
+  },
+  {
+    "id": "citrine",
+    "name": "Цитрин",
+    "chance": 15,
+    "ingredients": [
+      [
+        "modularamulets:crystal_blank",
+        1
+      ],
+      [
+        "minecraft:diamond",
+        2
+      ],
+      [
+        "minecraft:golden_carrot",
+        8
+      ],
+      [
+        "minecraft:honey_bottle",
+        2
+      ]
+    ],
+    "shardPressChance": 25
+  },
+  {
+    "id": "quartz_crystal",
+    "name": "Горный хрусталь",
+    "chance": 25,
+    "ingredients": [
+      [
+        "modularamulets:crystal_blank",
+        1
+      ],
+      [
+        "minecraft:diamond",
+        2
+      ],
+      [
+        "minecraft:quartz_block",
+        4
+      ],
+      [
+        "minecraft:feather",
+        8
+      ]
+    ],
+    "shardPressChance": 25
+  },
+  {
+    "id": "tanzanite",
+    "name": "Танзанит",
+    "chance": 15,
+    "ingredients": [
+      [
+        "modularamulets:crystal_blank",
+        1
+      ],
+      [
+        "minecraft:diamond",
+        2
+      ],
+      [
+        "minecraft:shulker_shell",
+        2
+      ],
+      [
+        "minecraft:chorus_fruit",
+        4
+      ]
+    ],
+    "shardPressChance": 25
+  },
+  {
+    "id": "lazurite",
+    "name": "Лазурит",
+    "chance": 25,
+    "ingredients": [
+      [
+        "modularamulets:crystal_blank",
+        1
+      ],
+      [
+        "minecraft:diamond",
+        2
+      ],
+      [
+        "minecraft:prismarine_shard",
+        8
+      ],
+      [
+        "minecraft:nautilus_shell",
+        1
+      ]
+    ],
+    "shardPressChance": 25
+  },
+  {
+    "id": "agate",
+    "name": "Агат",
+    "chance": 20,
+    "ingredients": [
+      [
+        "modularamulets:crystal_blank",
+        1
+      ],
+      [
+        "minecraft:diamond",
+        2
+      ],
+      [
+        "minecraft:obsidian",
+        4
+      ],
+      [
+        "minecraft:iron_block",
+        1
+      ]
+    ],
+    "shardPressChance": 25
+  },
+  {
+    "id": "rhodonite",
+    "name": "Родонит",
+    "chance": 10,
+    "ingredients": [
+      [
+        "modularamulets:crystal_blank",
+        1
+      ],
+      [
+        "minecraft:diamond",
+        4
+      ],
+      [
+        "minecraft:golden_apple",
+        2
+      ],
+      [
+        "minecraft:ghast_tear",
+        2
+      ]
+    ],
+    "shardPressChance": 25
+  },
+  {
+    "id": "larimar",
+    "name": "Ларимар",
+    "chance": 30,
+    "ingredients": [
+      [
+        "modularamulets:crystal_blank",
+        1
+      ],
+      [
+        "minecraft:diamond",
+        2
+      ],
+      [
+        "minecraft:blue_ice",
+        2
+      ],
+      [
+        "minecraft:leather",
+        4
+      ]
+    ],
+    "shardPressChance": 30
+  },
+  {
+    "id": "labradorite",
+    "name": "Лабрадорит",
+    "chance": 8,
+    "ingredients": [
+      [
+        "modularamulets:crystal_blank",
+        1
+      ],
+      [
+        "minecraft:diamond",
+        4
+      ],
+      [
+        "minecraft:netherite_scrap",
+        1
+      ],
+      [
+        "create:extendo_grip",
+        1
+      ]
+    ],
+    "shardPressChance": 25
+  },
+  {
+    "id": "malachite",
+    "name": "Малахит",
+    "chance": 15,
+    "ingredients": [
+      [
+        "modularamulets:crystal_blank",
+        1
+      ],
+      [
+        "minecraft:diamond",
+        2
+      ],
+      [
+        "minecraft:spider_eye",
+        8
+      ],
+      [
+        "minecraft:milk_bucket",
+        1
+      ]
+    ],
+    "shardPressChance": 25
+  },
+  {
+    "id": "heliodor",
+    "name": "Гелиодор",
+    "chance": 10,
+    "ingredients": [
+      [
+        "modularamulets:crystal_blank",
+        1
+      ],
+      [
+        "minecraft:diamond",
+        4
+      ],
+      [
+        "minecraft:gold_block",
+        2
+      ],
+      [
+        "minecraft:experience_bottle",
+        4
+      ]
+    ],
+    "shardPressChance": 25
+  },
+  {
+    "id": "alexandrite",
+    "name": "Александрит",
+    "chance": 8,
+    "ingredients": [
+      [
+        "modularamulets:crystal_blank",
+        1
+      ],
+      [
+        "minecraft:diamond",
+        4
+      ],
+      [
+        "minecraft:phantom_membrane",
+        8
+      ],
+      [
+        "minecraft:ender_eye",
+        2
+      ]
+    ],
+    "shardPressChance": 25
+  },
+  {
+    "id": "morganite",
+    "name": "Морганит",
+    "chance": 5,
+    "ingredients": [
+      [
+        "modularamulets:crystal_blank",
+        1
+      ],
+      [
+        "minecraft:diamond_block",
+        1
+      ],
+      [
+        "minecraft:netherite_scrap",
+        1
+      ],
+      [
+        "minecraft:golden_apple",
+        2
+      ]
+    ],
+    "shardPressChance": 25
+  }
+]

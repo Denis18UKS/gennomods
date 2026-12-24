@@ -1,0 +1,28 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "modularamulets:sunstone_shard"
+    },
+    {
+      "item": "modularamulets:sunstone_shard"
+    },
+    {
+      "item": "modularamulets:sunstone_shard"
+    },
+    {
+      "item": "modularamulets:sunstone_shard"
+    }
+  ],
+  "results": [
+    {
+      "id": "modularamulets:sunstone",
+      "chance": 0.25
+    },
+    {
+      "id": "modularamulets:sunstone_shard",
+      "count": 3,
+      "chance": 0.75
+    }
+  ]
+}

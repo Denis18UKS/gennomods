@@ -1,0 +1,28 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "modularamulets:rhodonite_shard"
+    },
+    {
+      "item": "modularamulets:rhodonite_shard"
+    },
+    {
+      "item": "modularamulets:rhodonite_shard"
+    },
+    {
+      "item": "modularamulets:rhodonite_shard"
+    }
+  ],
+  "results": [
+    {
+      "id": "modularamulets:rhodonite",
+      "chance": 0.25
+    },
+    {
+      "id": "modularamulets:rhodonite_shard",
+      "count": 3,
+      "chance": 0.75
+    }
+  ]
+}

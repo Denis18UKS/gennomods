@@ -16,6 +16,9 @@ final class FacetedGem {
  private static final Vector3f[][] RINGS={ring(1.26f,2.62f,0),ring(1.78f,1.93f,.12f),ring(2.65f,.55f,0),ring(2.65f,-.55f,0),ring(1.78f,-1.93f,.12f),ring(1.26f,-2.62f,0)};
  private static final Vector3f[] CENTER={new Vector3f(0,3.55f/16,2.62f/16),new Vector3f(0,3.55f/16,-2.62f/16)};
  static void render(PoseStack pose,VertexConsumer b,int light,int overlay,int color){
+  pose.pushPose();pose.translate(0,3.55/16,0);pose.scale(.72f,.72f,.72f);pose.translate(0,-3.55/16,0);shell(pose,b,light,overlay,0x42000000|(color&0xffffff));pose.popPose();shell(pose,b,light,overlay,color);
+ }
+ private static void shell(PoseStack pose,VertexConsumer b,int light,int overlay,int color){
   for(int r=0;r<RINGS.length-1;r++)for(int i=0;i<8;i++){
    int j=(i+1)%8;Vector3f a=RINGS[r][i],q=RINGS[r][j],c=RINGS[r+1][j],d=RINGS[r+1][i];
    // Subdivide sloping crown surfaces into two contrasting brilliant facets.
@@ -32,8 +35,8 @@ final class FacetedGem {
   if(reverse)n.negate();
   Vector3f normal=pose.last().normal().transform(new Vector3f(n)).normalize();
   float spec=(float)Math.pow(Math.max(0,normal.dot(new Vector3f(-.42f,.60f,-.68f).normalize())),12);
-  float reflection=.08f+spec*.84f;
-  int rgb=0xff000000;
+  float reflection=.04f+spec*.74f;
+  int rgb=color&0xff000000;
   for(int shift:new int[]{16,8,0}){int ch=(color>>shift)&255;int v=(int)Math.clamp(ch*brightness*(1-reflection)+255*reflection,0,255);rgb|=v<<shift;}
   Matrix4f m=pose.last().pose();
   for(Vector3f v:reverse?new Vector3f[]{d,c,q,a}:new Vector3f[]{a,q,c,d}){Vector3f pos=m.transformPosition(new Vector3f(v));b.addVertex(pos.x,pos.y,pos.z,rgb,63.5f/64,63.5f/64,overlay,light,normal.x,normal.y,normal.z);}

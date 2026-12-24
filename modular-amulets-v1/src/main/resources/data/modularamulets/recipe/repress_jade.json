@@ -1,0 +1,28 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "modularamulets:jade_shard"
+    },
+    {
+      "item": "modularamulets:jade_shard"
+    },
+    {
+      "item": "modularamulets:jade_shard"
+    },
+    {
+      "item": "modularamulets:jade_shard"
+    }
+  ],
+  "results": [
+    {
+      "id": "modularamulets:jade",
+      "chance": 0.3
+    },
+    {
+      "id": "modularamulets:jade_shard",
+      "count": 3,
+      "chance": 0.7
+    }
+  ]
+}

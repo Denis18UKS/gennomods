@@ -1,0 +1,28 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "modularamulets:tourmaline_shard"
+    },
+    {
+      "item": "modularamulets:tourmaline_shard"
+    },
+    {
+      "item": "modularamulets:tourmaline_shard"
+    },
+    {
+      "item": "modularamulets:tourmaline_shard"
+    }
+  ],
+  "results": [
+    {
+      "id": "modularamulets:tourmaline",
+      "chance": 0.25
+    },
+    {
+      "id": "modularamulets:tourmaline_shard",
+      "count": 3,
+      "chance": 0.75
+    }
+  ]
+}

@@ -1,14 +1,34 @@
 {
-  "type": "create:pressing",
+  "type": "create:compacting",
   "ingredients": [
     {
+      "item": "modularamulets:crystal_blank"
+    },
+    {
       "item": "minecraft:rabbit_foot"
+    },
+    {
+      "item": "minecraft:rabbit_foot"
+    },
+    {
+      "item": "minecraft:rabbit_foot"
+    },
+    {
+      "item": "minecraft:rabbit_foot"
+    },
+    {
+      "item": "minecraft:gold_block"
     }
   ],
   "results": [
     {
       "id": "modularamulets:sunstone",
-      "count": 1
+      "chance": 0.15
+    },
+    {
+      "id": "modularamulets:sunstone_shard",
+      "count": 3,
+      "chance": 0.85
     }
   ]
 }

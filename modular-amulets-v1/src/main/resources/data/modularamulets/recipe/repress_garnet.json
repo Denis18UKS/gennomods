@@ -1,0 +1,28 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "modularamulets:garnet_shard"
+    },
+    {
+      "item": "modularamulets:garnet_shard"
+    },
+    {
+      "item": "modularamulets:garnet_shard"
+    },
+    {
+      "item": "modularamulets:garnet_shard"
+    }
+  ],
+  "results": [
+    {
+      "id": "modularamulets:garnet",
+      "chance": 0.25
+    },
+    {
+      "id": "modularamulets:garnet_shard",
+      "count": 3,
+      "chance": 0.75
+    }
+  ]
+}

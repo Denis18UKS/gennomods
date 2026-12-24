@@ -1,14 +1,25 @@
 {
-  "type": "create:pressing",
+  "type": "create:compacting",
   "ingredients": [
     {
-      "item": "minecraft:diamond"
+      "item": "modularamulets:crystal_blank"
+    },
+    {
+      "item": "minecraft:diamond_block"
+    },
+    {
+      "item": "minecraft:netherite_scrap"
     }
   ],
   "results": [
     {
       "id": "modularamulets:diamond",
-      "count": 1
+      "chance": 0.1
+    },
+    {
+      "id": "modularamulets:diamond_shard",
+      "count": 3,
+      "chance": 0.9
     }
   ]
 }

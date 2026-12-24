@@ -1,0 +1,28 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "modularamulets:larimar_shard"
+    },
+    {
+      "item": "modularamulets:larimar_shard"
+    },
+    {
+      "item": "modularamulets:larimar_shard"
+    },
+    {
+      "item": "modularamulets:larimar_shard"
+    }
+  ],
+  "results": [
+    {
+      "id": "modularamulets:larimar",
+      "chance": 0.3
+    },
+    {
+      "id": "modularamulets:larimar_shard",
+      "count": 3,
+      "chance": 0.7
+    }
+  ]
+}

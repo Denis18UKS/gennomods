@@ -1,0 +1,28 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "modularamulets:lazurite_shard"
+    },
+    {
+      "item": "modularamulets:lazurite_shard"
+    },
+    {
+      "item": "modularamulets:lazurite_shard"
+    },
+    {
+      "item": "modularamulets:lazurite_shard"
+    }
+  ],
+  "results": [
+    {
+      "id": "modularamulets:lazurite",
+      "chance": 0.25
+    },
+    {
+      "id": "modularamulets:lazurite_shard",
+      "count": 3,
+      "chance": 0.75
+    }
+  ]
+}

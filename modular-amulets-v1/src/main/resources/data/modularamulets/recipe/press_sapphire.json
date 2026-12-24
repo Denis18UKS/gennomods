@@ -1,6 +1,24 @@
 {
-  "type": "create:pressing",
+  "type": "create:compacting",
   "ingredients": [
+    {
+      "item": "modularamulets:crystal_blank"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:lapis_block"
+    },
     {
       "item": "minecraft:lapis_block"
     }
@@ -8,7 +26,12 @@
   "results": [
     {
       "id": "modularamulets:sapphire",
-      "count": 1
+      "chance": 0.25
+    },
+    {
+      "id": "modularamulets:sapphire_shard",
+      "count": 3,
+      "chance": 0.75
     }
   ]
 }

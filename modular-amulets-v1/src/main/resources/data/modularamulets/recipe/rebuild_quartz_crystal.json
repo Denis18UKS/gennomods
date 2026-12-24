@@ -1,0 +1,20 @@
+{
+  "type": "create:mechanical_crafting",
+  "accept_mirrored": false,
+  "category": "misc",
+  "pattern": [
+    "SSS",
+    "SSS",
+    "SSS"
+  ],
+  "key": {
+    "S": {
+      "item": "modularamulets:quartz_crystal_shard"
+    }
+  },
+  "result": {
+    "id": "modularamulets:quartz_crystal",
+    "count": 1
+  },
+  "show_notification": false
+}

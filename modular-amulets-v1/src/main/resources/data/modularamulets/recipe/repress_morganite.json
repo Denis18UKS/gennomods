@@ -1,0 +1,28 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "modularamulets:morganite_shard"
+    },
+    {
+      "item": "modularamulets:morganite_shard"
+    },
+    {
+      "item": "modularamulets:morganite_shard"
+    },
+    {
+      "item": "modularamulets:morganite_shard"
+    }
+  ],
+  "results": [
+    {
+      "id": "modularamulets:morganite",
+      "chance": 0.25
+    },
+    {
+      "id": "modularamulets:morganite_shard",
+      "count": 3,
+      "chance": 0.75
+    }
+  ]
+}
