@@ -1,0 +1,14 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "item": "minecraft:rabbit_foot"
+    }
+  ],
+  "results": [
+    {
+      "id": "modularamulets:sunstone",
+      "count": 1
+    }
+  ]
+}

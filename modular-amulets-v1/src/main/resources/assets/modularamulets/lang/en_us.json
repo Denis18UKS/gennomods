@@ -1,0 +1,21 @@
+{
+  "item.modularamulets.pendant": "Empty dark pendant",
+  "item.modularamulets.crystal": "Composite crystal",
+  "item.modularamulets.amulet": "Modular amulet",
+  "tooltip.modularamulets.assemble": "Right-click with a crystal in offhand",
+  "tooltip.modularamulets.equip": "Equip in necklace slot. Sneak + use: remove crystal.",
+  "tooltip.modularamulets.repel": "Repels creepers within %s blocks",
+  "item.modularamulets.ruby": "Ruby crystal",
+  "item.modularamulets.sapphire": "Sapphire crystal",
+  "item.modularamulets.emerald": "Emerald crystal",
+  "item.modularamulets.amethyst": "Amethyst crystal",
+  "item.modularamulets.amber": "Amber crystal",
+  "item.modularamulets.aquamarine": "Aquamarine crystal",
+  "item.modularamulets.diamond": "Diamond crystal",
+  "item.modularamulets.onyx": "Onyx crystal",
+  "item.modularamulets.topaz": "Topaz crystal",
+  "item.modularamulets.jade": "Jade crystal",
+  "item.modularamulets.moonstone": "Moonstone crystal",
+  "item.modularamulets.sunstone": "Sunstone crystal",
+  "item.modularamulets.silver": "Silver crystal"
+}

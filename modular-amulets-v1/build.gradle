@@ -1,0 +1,26 @@
+plugins { id 'java'; id 'net.neoforged.moddev' version '2.0.141' }
+group='dev.zunserz'
+version='1.0.0-alpha.1'
+base.archivesName='ModularAmulets-NeoForge-1.21.1'
+java.toolchain.languageVersion=JavaLanguageVersion.of(21)
+repositories { mavenCentral(); maven { url='https://api.modrinth.com/maven' } }
+neoForge {
+ version='21.1.250'
+ runs { server { server(); programArgument '--nogui' }; client { client() } }
+ mods { modularamulets { sourceSet sourceSets.main } }
+}
+dependencies {
+ implementation 'maven.modrinth:8BmcQJ2H:gFmrC8Ru'
+ implementation 'maven.modrinth:LNytGWDc:UjX6dr61'
+ implementation 'maven.modrinth:vvuO3ImH:yohfFbgD'
+}
+tasks.withType(JavaCompile).configureEach { options.encoding='UTF-8' }
+tasks.register('generateAmuletAssets', Exec) {
+ commandLine 'python3', 'tools/generate_assets.py'
+ inputs.file 'tools/generate_assets.py'
+ outputs.dir 'build/generated/amulet-assets'
+}
+sourceSets.main.resources.srcDir 'build/generated/amulet-assets'
+tasks.named('processResources') { dependsOn 'generateAmuletAssets' }
+tasks.register('testFusion', JavaExec) { dependsOn testClasses; classpath=sourceSets.test.runtimeClasspath; mainClass='dev.zunserz.amulets.FusionTest' }
+tasks.named('check') { dependsOn 'testFusion' }

@@ -1,0 +1,19 @@
+{
+  "replace": false,
+  "values": [
+    "modularamulets:crystal",
+    "modularamulets:ruby",
+    "modularamulets:sapphire",
+    "modularamulets:emerald",
+    "modularamulets:amethyst",
+    "modularamulets:amber",
+    "modularamulets:aquamarine",
+    "modularamulets:diamond",
+    "modularamulets:onyx",
+    "modularamulets:topaz",
+    "modularamulets:jade",
+    "modularamulets:moonstone",
+    "modularamulets:sunstone",
+    "modularamulets:silver"
+  ]
+}

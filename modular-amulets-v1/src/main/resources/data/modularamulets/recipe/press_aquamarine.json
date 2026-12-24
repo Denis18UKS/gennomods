@@ -1,0 +1,14 @@
+{
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "item": "minecraft:prismarine_crystals"
+    }
+  ],
+  "results": [
+    {
+      "id": "modularamulets:aquamarine",
+      "count": 1
+    }
+  ]
+}

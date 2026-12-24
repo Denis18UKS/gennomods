@@ -1,0 +1,21 @@
+{
+  "item.modularamulets.pendant": "Пустая тёмная подвеска",
+  "item.modularamulets.crystal": "Комбинированный кристалл",
+  "item.modularamulets.amulet": "Модульный амулет",
+  "tooltip.modularamulets.assemble": "ПКМ: кристалл во второй руке",
+  "tooltip.modularamulets.equip": "Наденьте в слот ожерелья. Shift + ПКМ: извлечь кристалл.",
+  "tooltip.modularamulets.repel": "Отпугивает криперов: %s блоков",
+  "item.modularamulets.ruby": "Рубин",
+  "item.modularamulets.sapphire": "Сапфир",
+  "item.modularamulets.emerald": "Изумруд",
+  "item.modularamulets.amethyst": "Аметист ночного зрения",
+  "item.modularamulets.amber": "Янтарь",
+  "item.modularamulets.aquamarine": "Аквамарин",
+  "item.modularamulets.diamond": "Алмазный кристалл",
+  "item.modularamulets.onyx": "Оникс отпугивания",
+  "item.modularamulets.topaz": "Топаз",
+  "item.modularamulets.jade": "Нефрит",
+  "item.modularamulets.moonstone": "Лунный камень",
+  "item.modularamulets.sunstone": "Солнечный камень",
+  "item.modularamulets.silver": "Серебристый кристалл"
+}

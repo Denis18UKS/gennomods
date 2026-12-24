@@ -1,0 +1,17 @@
+{
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "tag": "modularamulets:crystals"
+    },
+    {
+      "tag": "modularamulets:crystals"
+    }
+  ],
+  "results": [
+    {
+      "id": "modularamulets:crystal",
+      "count": 1
+    }
+  ]
+}
