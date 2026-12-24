@@ -9,9 +9,9 @@ final class CordRenderer {
  private static final ResourceLocation TEX=ResourceLocation.fromNamespaceAndPath(ModularAmulets.ID,"textures/item/amulet_atlas.png");
  static void render(PoseStack pose,MultiBufferSource buffers,int light,float front,Vector3f end){
   var b=buffers.getBuffer(RenderType.entityCutoutNoCull(TEX));
-  Vector3f left=new Vector3f(-.12f,-.025f,-.07f),right=new Vector3f(.12f,-.025f,-.07f);
-  Vector3f backL=new Vector3f(-.12f,-.025f,.09f),backR=new Vector3f(.12f,-.025f,.09f);
-  Vector3f chestL=new Vector3f(-.085f,.06f,front+.03f),chestR=new Vector3f(.085f,.06f,front+.03f);
+  Vector3f left=new Vector3f(-.132f,-.007f,-.065f),right=new Vector3f(.132f,-.007f,-.065f);
+  Vector3f backL=new Vector3f(-.132f,-.007f,.085f),backR=new Vector3f(.132f,-.007f,.085f);
+  Vector3f chestL=new Vector3f(-.087f,.055f,front-.006f),chestR=new Vector3f(.087f,.055f,front-.006f);
   tube(pose,b,light,left,backL);tube(pose,b,light,backL,backR);tube(pose,b,light,backR,right);tube(pose,b,light,left,chestL);tube(pose,b,light,right,chestR);tube(pose,b,light,chestL,end);tube(pose,b,light,chestR,end);
  }
  private static void tube(PoseStack pose,VertexConsumer b,int light,Vector3f a,Vector3f c){

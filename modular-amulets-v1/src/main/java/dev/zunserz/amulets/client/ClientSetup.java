@@ -34,16 +34,17 @@ public final class ClientSetup {
    pose.pushPose();
    human.body.translateAndRotate(pose);
    boolean armor=!entity.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).isEmpty();
-   float front=armor?-.34f:-.27f;
    float pitch=m.pitch(partial),roll=m.roll(partial);
-   // Cord follows the neck and terminates at the moving suspension point.
-   org.joml.Vector3f pivot=new org.joml.Vector3f((float)Math.sin(Math.toRadians(roll))*.035f,.19f-(float)Math.sin(Math.toRadians(pitch))*.035f,front-(float)Math.sin(Math.toRadians(pitch))*.05f);
+   float front=-MountGeometry.chest(armor);
+   // Hinge remains centered; only the unified pendant rotates. Use its rear
+   // bound against chest plane instead of a fixed oversized offset.
+   org.joml.Vector3f pivot=new org.joml.Vector3f(0,.155f,MountGeometry.depth(pitch,roll,armor));
    CordRenderer.render(pose,buffer,light,front,pivot);
    pose.translate(pivot.x,pivot.y,pivot.z);
    pose.mulPose(Axis.XP.rotationDegrees(-pitch));
    pose.mulPose(Axis.ZP.rotationDegrees(roll+180));
-   pose.scale(.60f,.60f,.60f);
-   pose.translate(-.5,-.51-8.5/16.0,-.5);
+   pose.scale(MountGeometry.SCALE,MountGeometry.SCALE,MountGeometry.SCALE);
+   pose.translate(-.5,-.51-MountGeometry.HINGE/16.0,-.5);
    AmuletRenderer.WORN_POSE.set(new float[]{m.pitch(partial),m.roll(partial)});
    try{renderer.renderByItem(stack,ItemDisplayContext.FIXED,pose,buffer,light,OverlayTexture.NO_OVERLAY);}
    finally{AmuletRenderer.WORN_POSE.remove();pose.popPose();}

@@ -55,11 +55,11 @@ def oct_ring(cx,cy,z,r,depth):
  c.append(cube(cx-w/2,cy-w/2,z,w,w,depth,True,[0,0,45],[cx,cy,z]))
  return c
 gem=[]
-for z,r,d in [(-2.62,1.26,.69),(-1.93,1.78,.65),(-1.28,2.45,.73),(-.55,2.65,1.1),(.55,2.45,.73),(1.28,1.78,.65),(1.93,1.26,.69)]:
+for z,r,d in [(-1.48,1.26,.44),(-1.04,1.78,.32),(-.72,2.45,.32),(-.40,2.65,.8),(.40,2.45,.32),(.72,1.78,.32),(1.04,1.26,.44)]:
  gem+=oct_ring(0,3.55,z,r,d)
 # fine engraved corner bands on the crown give a stronger facet read
 for ang in (0,90,180,270):
- for z in (-2.05,1.50):
+ for z in (-1.35,.80):
   gem.append(cube(-1.15,5.25,z,2.3,.35,.55,True,[0,0,ang],[0,3.55,0]))
 for kind in ("pendant","amulet","crystal"):
  if kind=="crystal":
@@ -73,7 +73,7 @@ def kframes(length,amp,channel="rotation"):
  return {str(round(length*i/20,4)):[round(amp*math.sin(2*math.pi*i/20),5),0,round(.6*amp*math.sin(2*math.pi*i/20+math.pi/2),5)] for i in range(21)}
 an={}
 for name,length,amp,loop in [("idle",2.4,.8,True),("walk",.9,5,True),("run",.72,10,True),("jump",.6,13,False),("land",.6,8,False),("fall",1.0,6,True),("stop",.8,5,False),("sneak",1.2,3,True),("elytra",1.2,7,True),("creative_fly",1.6,4,True),("activate",.8,3,False)]:
- an["animation.modularamulets."+name]={"loop":loop,"animation_length":length,"bones":{"sway":{"rotation":kframes(length,amp)},"gem_core":{"scale":{"0.0":[1,1,1],str(length/2):[1.015,1.015,1.015],str(length):[1,1,1]}}}}
+ an["animation.modularamulets."+name]={"loop":loop,"animation_length":length,"bones":{"sway":{"rotation":kframes(length,amp)},"gem_core":{"scale":{"0.0":[1,1,1],str(length):[1,1,1]}}}}
 save("animations/amulet.animation.json",{"format_version":"1.8.0","animations":an})
 # Validate all exported geometry/animation data before Gradle packs it.
 for path in root.rglob("*.json"):json.loads(path.read_text())

@@ -3,7 +3,7 @@ public final class AmuletMotion {
  private int last=-1;private double px,py,pz,vx,vy,vz;private float pitch,roll,dp,dr,oldPitch,oldRoll,oldYaw;
  public void sample(int tick,double x,double y,double z,float yaw,float bodyTilt,boolean flying){
   if(tick==last)return;
-  float rest=Math.max(0,bodyTilt);
+  float rest=Math.clamp(bodyTilt,0,45);
   if(last<0||tick<last||tick-last>6||Math.abs(x-px)+Math.abs(y-py)+Math.abs(z-pz)>5){last=tick;px=x;py=y;pz=z;vx=vy=vz=0;pitch=oldPitch=rest;roll=dp=dr=oldRoll=0;oldYaw=yaw;return;}
   int dt=tick-last;double nx=(x-px)/dt,ny=(y-py)/dt,nz=(z-pz)/dt,angle=Math.toRadians(yaw);
   double forward=-(nx-vx)*Math.sin(angle)+(nz-vz)*Math.cos(angle),lateral=(nx-vx)*Math.cos(angle)+(nz-vz)*Math.sin(angle);

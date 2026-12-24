@@ -10,6 +10,7 @@ import dev.zunserz.amulets.*;
 public final class AmuletRenderer extends GeoItemRenderer<AmuletItem> {
  private static ResourceLocation id(String path){return ResourceLocation.fromNamespaceAndPath(ModularAmulets.ID,path);}
  static final ThreadLocal<float[]> WORN_POSE=new ThreadLocal<>();
+ static final ThreadLocal<Boolean> ACTIVE_PREVIEW=new ThreadLocal<>();
  public AmuletRenderer(){super(new GeoModel<AmuletItem>(){
   @Override public ResourceLocation getModelResource(AmuletItem a){return id("geo/"+a.kind().name().toLowerCase(java.util.Locale.ROOT)+".geo.json");}
   @Override public ResourceLocation getTextureResource(AmuletItem a){return id("textures/item/amulet_atlas.png");}
@@ -21,23 +22,28 @@ public final class AmuletRenderer extends GeoItemRenderer<AmuletItem> {
    CrystalData d=CrystalStacks.read(stack);
    if(bone.getName().startsWith("gem")){
     color=0xaa000000|d.color();
-    if(d.mass().compareTo(java.math.BigInteger.ONE)>0){float[] h=java.awt.Color.RGBtoHSB((color>>16)&255,(color>>8)&255,color&255,null);float t=(float)(System.nanoTime()%8000000000L)/8000000000f;int rgb=java.awt.Color.HSBtoRGB(h[0]+.055f*(float)Math.sin(t*6.283),h[1],h[2]);color=0xaa000000|(rgb&0xffffff);}
-    type=RenderType.entityTranslucent(getTextureLocation(item));buffer=buffers.getBuffer(type);light=Math.max(light,0x00b000b0);
+    type=RenderType.entityTranslucent(getTextureLocation(item));
+    buffer=buffers.getBuffer(type);
    }
    else if(bone.getName().startsWith("frame")||bone.getName().startsWith("chain"))color=0xff000000|d.frame();
   }
   if(WORN_POSE.get()!=null&&bone.getName().equals("chain_fixed"))return;
-  float rx=bone.getRotX(),rz=bone.getRotZ();
+  float rx=bone.getRotX(),rz=bone.getRotZ(),sx=bone.getScaleX(),sy=bone.getScaleY(),sz=bone.getScaleZ();
+  if(bone.getName().equals("gem_core")){bone.setScaleX(1);bone.setScaleY(1);bone.setScaleZ(1);}
   float[] motion=WORN_POSE.get();
   if(motion!=null&&bone.getName().equals("sway")){
    bone.setRotX(0);bone.setRotZ(0);
   }
   try{super.renderRecursively(pose,item,bone,type,buffers,buffer,rerender,partial,light,overlay,color);}
-  finally{bone.setRotX(rx);bone.setRotZ(rz);}
+  finally{bone.setRotX(rx);bone.setRotZ(rz);bone.setScaleX(sx);bone.setScaleY(sy);bone.setScaleZ(sz);}
  }
  @Override public void renderCubesOfBone(PoseStack pose,GeoBone bone,VertexConsumer buffer,int light,int overlay,int color){
   if(bone.getName().equals("gem_core")&&!bone.isHidden()){
-   FacetedGem.render(pose,buffer,light,overlay,color);return;
+   var stack=getCurrentItemStack();
+   CrystalData data=stack==null?ModularAmulets.BLANK:CrystalStacks.read(stack);
+   boolean active=WORN_POSE.get()!=null||Boolean.TRUE.equals(ACTIVE_PREVIEW.get());
+   float strength=GemVisual.strength(active,data.activeFraction());
+   FacetedGem.render(pose,buffer,light,overlay,color,strength,data.mass().compareTo(java.math.BigInteger.ONE)>0,System.nanoTime()*1e-9);return;
   }
   super.renderCubesOfBone(pose,bone,buffer,light,overlay,color);
  }

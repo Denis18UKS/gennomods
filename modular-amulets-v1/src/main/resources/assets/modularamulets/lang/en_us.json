@@ -82,5 +82,11 @@
   "effect.modularamulets.xp_bonus": "Bonus XP",
   "effect.modularamulets.repel_phantoms": "Phantom repellent",
   "effect.modularamulets.periodic_absorption": "Periodic absorption",
-  "effect.modularamulets.repel_creepers": "Creeper repellent"
+  "effect.modularamulets.repel_creepers": "Creeper repellent",
+  "gui.modularamulets.active_count": "Active: %s of %s",
+  "gui.modularamulets.enabled": "Enabled",
+  "gui.modularamulets.disabled": "Disabled",
+  "gui.modularamulets.level": "Level %s",
+  "gui.modularamulets.radius": "Radius: %s blocks",
+  "gui.modularamulets.hint": "Click a sector to toggle its power"
 }

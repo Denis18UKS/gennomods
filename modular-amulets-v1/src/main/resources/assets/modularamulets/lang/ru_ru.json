@@ -82,5 +82,11 @@
   "effect.modularamulets.xp_bonus": "Дополнительный опыт",
   "effect.modularamulets.repel_phantoms": "Отпугивание фантомов",
   "effect.modularamulets.periodic_absorption": "Поглощение урона",
-  "effect.modularamulets.repel_creepers": "Отпугивание криперов"
+  "effect.modularamulets.repel_creepers": "Отпугивание криперов",
+  "gui.modularamulets.active_count": "Активно: %s из %s",
+  "gui.modularamulets.enabled": "Включено",
+  "gui.modularamulets.disabled": "Отключено",
+  "gui.modularamulets.level": "Уровень %s",
+  "gui.modularamulets.radius": "Радиус: %s блоков",
+  "gui.modularamulets.hint": "Нажми на сектор, чтобы переключить эффект"
 }

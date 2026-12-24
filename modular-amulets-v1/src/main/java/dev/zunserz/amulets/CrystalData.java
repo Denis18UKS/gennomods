@@ -28,6 +28,7 @@ public record CrystalData(BigInteger mass, BigInteger r, BigInteger g, BigIntege
  private static Set<String> keys(Map<String,Integer> effects,int repel){TreeSet<String> out=new TreeSet<>(effects.keySet());if(repel>0)out.add(CREEPER);return out;}
  public Set<String> keys(){return keys(effects,repel);}
  public boolean active(String id){return keys().contains(id)&&!disabled.contains(id);}
+ public float activeFraction(){int total=keys().size();return total==0?0f:(total-disabled.size())/(float)total;}
  public CrystalData toggle(String id,boolean on){TreeSet<String> off=new TreeSet<>(disabled);if(on)off.remove(id);else if(keys().contains(id))off.add(id);return new CrystalData(mass,r,g,b,effects,repel,frame,off);}
  public CrystalData all(boolean on){return new CrystalData(mass,r,g,b,effects,repel,frame,on?Set.of():keys());}
  public CrystalData fuse(CrystalData other) {
