@@ -1,0 +1,9 @@
+{
+  "size": 1,
+  "order": 59,
+  "icon": "curios:slot/empty_necklace_slot",
+  "validators": [
+    "modularamulets:assembled_amulet"
+  ],
+  "add_cosmetic": false
+}

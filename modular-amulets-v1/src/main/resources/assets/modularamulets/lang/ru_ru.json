@@ -3,7 +3,7 @@
   "item.modularamulets.crystal": "Комбинированный кристалл",
   "item.modularamulets.amulet": "Модульный амулет",
   "tooltip.modularamulets.assemble": "ПКМ: кристалл во второй руке",
-  "tooltip.modularamulets.equip": "Наденьте в слот ожерелья. Shift + ПКМ: извлечь кристалл.",
+  "tooltip.modularamulets.equip": "Наденьте в слот «Амулеты», «Амулет» или «Ожерелье». Shift + ПКМ: извлечь кристалл.",
   "tooltip.modularamulets.repel": "Отпугивает криперов: %s блоков",
   "item.modularamulets.ruby": "Рубин",
   "item.modularamulets.sapphire": "Сапфир",
@@ -17,5 +17,6 @@
   "item.modularamulets.jade": "Нефрит",
   "item.modularamulets.moonstone": "Лунный камень",
   "item.modularamulets.sunstone": "Солнечный камень",
-  "item.modularamulets.silver": "Серебристый кристалл"
+  "item.modularamulets.silver": "Серебристый кристалл",
+  "curios.identifier.amulet": "Амулеты"
 }

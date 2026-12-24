@@ -44,7 +44,7 @@ public final class ModularAmulets {
   BASES.add(item);return item;
  }
  public ModularAmulets(IEventBus bus){
-  ITEMS.register(bus);bus.addListener(this::tab);
+  ITEMS.register(bus);bus.addListener(this::tab);bus.addListener(this::commonSetup);
   NeoForge.EVENT_BUS.addListener(AmuletCommands::register);
   NeoForge.EVENT_BUS.addListener(this::tick);
  }
@@ -54,9 +54,25 @@ public final class ModularAmulets {
    event.accept(CrystalStacks.write(new ItemStack(AMULET.get()),AMETHYST.get().preset()));
   }
  }
- public static Optional<ItemStack> worn(ServerPlayer p){
-  return CuriosApi.getCuriosInventory(p).flatMap(h->h.findFirstCurio(AMULET.get()).filter(s->h.isSlotActive(s.slotContext().identifier(),s.slotContext().index()))).map(s->s.stack());
+ private void commonSetup(net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event){
+  event.enqueueWork(()->{
+   CuriosApi.registerCurioPredicate(ResourceLocation.fromNamespaceAndPath(ID,"assembled_amulet"),s->s.stack().is(AMULET.get()));
+   CuriosApi.registerCurio(AMULET.get(),new top.theillusivec4.curios.api.type.capability.ICurioItem(){
+    @Override public boolean canEquip(top.theillusivec4.curios.api.SlotContext ctx,ItemStack stack){return slotPriority(ctx.identifier())<3;}
+    @Override public boolean canEquipFromUse(top.theillusivec4.curios.api.SlotContext ctx,ItemStack stack){return canEquip(ctx,stack);}
+   });
+  });
  }
+ private static int slotPriority(String id){return switch(id){case "amulet"->0;case "charm"->1;case "necklace"->2;default->3;};}
+ private static Optional<top.theillusivec4.curios.api.SlotResult> primary(net.minecraft.world.entity.LivingEntity entity){
+  return CuriosApi.getCuriosInventory(entity).flatMap(h->h.findCurios(AMULET.get()).stream()
+   .filter(s->slotPriority(s.slotContext().identifier())<3&&h.isSlotActive(s.slotContext().identifier(),s.slotContext().index()))
+   .min(Comparator.<top.theillusivec4.curios.api.SlotResult>comparingInt(s->slotPriority(s.slotContext().identifier())).thenComparingInt(s->s.slotContext().index())));
+ }
+ public static boolean isPrimarySlot(net.minecraft.world.entity.LivingEntity entity,String slot,int index){
+  return primary(entity).map(s->s.slotContext().identifier().equals(slot)&&s.slotContext().index()==index).orElse(false);
+ }
+ public static Optional<ItemStack> worn(ServerPlayer p){return primary(p).map(s->s.stack());}
  private void tick(PlayerTickEvent.Post event){
   if(!(event.getEntity() instanceof ServerPlayer p)||p.isSpectator()||p.tickCount%10!=0)return;
   worn(p).ifPresent(stack->{

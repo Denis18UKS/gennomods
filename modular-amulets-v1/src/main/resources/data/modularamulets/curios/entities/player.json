@@ -3,6 +3,8 @@
     "minecraft:player"
   ],
   "slots": [
-    "necklace"
+    "amulet",
+    "necklace",
+    "charm"
   ]
 }

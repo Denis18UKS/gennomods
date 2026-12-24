@@ -24,18 +24,24 @@ public final class ClientSetup {
  }
  static final class NeckRenderer implements ICurioRenderer {
   private final Map<LivingEntity,AmuletMotion> motions=new WeakHashMap<>();
+  private final AmuletRenderer renderer=new AmuletRenderer();
   @Override public <T extends LivingEntity,M extends EntityModel<T>> void render(ItemStack stack,SlotContext ctx,PoseStack pose,RenderLayerParent<T,M> parent,MultiBufferSource buffer,int light,float limbSwing,float limbAmount,float partial,float age,float headYaw,float headPitch){
    if(!(parent.getModel() instanceof HumanoidModel<?> human))return;
    LivingEntity entity=ctx.entity();
+   if(!ModularAmulets.isPrimarySlot(entity,ctx.identifier(),ctx.index()))return;
    AmuletMotion m=motions.computeIfAbsent(entity,e->new AmuletMotion());
    m.sample(entity.tickCount,entity.getX(),entity.getY(),entity.getZ(),entity.yBodyRot,entity.isShiftKeyDown(),entity.isFallFlying());
    pose.pushPose();
    human.body.translateAndRotate(pose);
-   pose.translate(0,0.12,-0.175);
-   pose.mulPose(Axis.XP.rotationDegrees(180));
-   pose.scale(0.65f,0.65f,0.65f);
+   // Model Y points upward, humanoid body Y downward. Rotate Z, not X.
+   // Reserve clearance for the rear crown and swinging pendant, outside armor.
+   pose.translate(0,0.48,entity.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).isEmpty()?-0.32:-0.39);
+   pose.mulPose(Axis.ZP.rotationDegrees(180));
+   pose.scale(0.50f,0.50f,0.50f);
+   // Cancel GeckoLib item-origin translation; no vanilla FIXED transform.
+   pose.translate(-0.5,-0.51,-0.5);
    AmuletRenderer.WORN_POSE.set(new float[]{m.pitch(partial),m.roll(partial)});
-   try{Minecraft.getInstance().getItemRenderer().renderStatic(entity,stack,ItemDisplayContext.FIXED,false,pose,buffer,entity.level(),light,OverlayTexture.NO_OVERLAY,entity.getId());}
+   try{renderer.renderByItem(stack,ItemDisplayContext.FIXED,pose,buffer,light,OverlayTexture.NO_OVERLAY);}
    finally{AmuletRenderer.WORN_POSE.remove();pose.popPose();}
   }
  }

@@ -55,18 +55,19 @@ def oct_ring(cx,cy,z,r,depth):
  c.append(cube(cx-w/2,cy-w/2,z,w,w,depth,True,[0,0,45],[cx,cy,z]))
  return c
 gem=[]
-for z,r,d in [(-.55,2.1,.3),(-1.05,2.65,.50),(-1.65,2.45,.60),(-2.20,1.90,.55),(-2.55,1.3,.35)]:
+for z,r,d in [(-2.62,1.26,.69),(-1.93,1.78,.65),(-1.28,2.45,.73),(-.55,2.65,1.1),(.55,2.45,.73),(1.28,1.78,.65),(1.93,1.26,.69)]:
  gem+=oct_ring(0,3.55,z,r,d)
 # fine engraved corner bands on the crown give a stronger facet read
 for ang in (0,90,180,270):
- gem.append(cube(-1.15,5.25,-2.05,2.3,.35,.55,True,[0,0,ang],[0,3.55,-1.7]))
+ for z in (-2.05,1.50):
+  gem.append(cube(-1.15,5.25,z,2.3,.35,.55,True,[0,0,ang],[0,3.55,0]))
 for kind in ("pendant","amulet","crystal"):
  if kind=="crystal":
-  bones=[bone("root",[0,3.55,0]),bone("gem_core",[0,3.55,-1],"root",gem)]
+  bones=[bone("root",[0,3.55,0]),bone("gem_core",[0,3.55,0],"root",gem)]
  else:
   bones=[bone("root",[0,9,0]),bone("chain_fixed",[0,9,0],"root",chain),
     bone("sway",[0,8.5,0],"root"),bone("frame_body",[0,6,0],"sway",frame)]
-  if kind=="amulet":bones.append(bone("gem_core",[0,3.55,-1],"sway",gem))
+  if kind=="amulet":bones.append(bone("gem_core",[0,3.55,0],"sway",gem))
  save("geo/"+kind+".geo.json",{"format_version":"1.12.0","minecraft:geometry":[{"description":{"identifier":"geometry."+kind,"texture_width":64,"texture_height":64,"visible_bounds_width":2,"visible_bounds_height":2,"visible_bounds_offset":[0,.5,0]},"bones":bones}]})
 def kframes(length,amp,channel="rotation"):
  return {str(round(length*i/20,4)):[round(amp*math.sin(2*math.pi*i/20),5),0,round(.6*amp*math.sin(2*math.pi*i/20+math.pi/2),5)] for i in range(21)}

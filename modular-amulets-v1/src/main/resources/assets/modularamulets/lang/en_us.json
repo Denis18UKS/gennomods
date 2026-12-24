@@ -3,7 +3,7 @@
   "item.modularamulets.crystal": "Composite crystal",
   "item.modularamulets.amulet": "Modular amulet",
   "tooltip.modularamulets.assemble": "Right-click with a crystal in offhand",
-  "tooltip.modularamulets.equip": "Equip in necklace slot. Sneak + use: remove crystal.",
+  "tooltip.modularamulets.equip": "Equip in Amulets, Charm or Necklace. Sneak + use: remove crystal.",
   "tooltip.modularamulets.repel": "Repels creepers within %s blocks",
   "item.modularamulets.ruby": "Ruby crystal",
   "item.modularamulets.sapphire": "Sapphire crystal",
@@ -17,5 +17,6 @@
   "item.modularamulets.jade": "Jade crystal",
   "item.modularamulets.moonstone": "Moonstone crystal",
   "item.modularamulets.sunstone": "Sunstone crystal",
-  "item.modularamulets.silver": "Silver crystal"
+  "item.modularamulets.silver": "Silver crystal",
+  "curios.identifier.amulet": "Amulets"
 }

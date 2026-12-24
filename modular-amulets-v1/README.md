@@ -1,4 +1,4 @@
-# Modular Amulets 1.0.0-alpha.2
+# Modular Amulets 1.0.0-alpha.3
 NeoForge 1.21.1 / Java 21 / GeckoLib 4.8.4 / Create 6.0.10 / Curios 9.5.1.
 This is a separate project, independent of Masterki and GTS. Masterki's registered-item auto-catalog can see the fixed base crystal item IDs; curated prices and component-aware trading are not implemented. Do not sell custom component-bearing stacks to generic shops that strip components.
 ## Play
@@ -10,3 +10,5 @@ This is a separate project, independent of Masterki and GTS. Masterki's register
 - RGB weighted by arbitrary-precision mass; level sums limited to Minecraft's 256 representable levels; repel radius limited to 32 blocks. No arbitrary cap on recipe combinations.
 ## Alpha limitations
 Open /amulets_editor to preview a crystal in game and send administrative edit commands (server permission checks apply). The renderer draws a closed faceted gem mesh inside the animated GeckoLib gem bone, with directional highlight and tint. The fallback exported model uses cubes; no PBR shaders or editable Blockbench project for the exact facet mesh yet. Curios neck renderer uses spring motion on the pendant bone; only idle clip currently wired to GeckoLib controller, other clips exported. Actual Create transaction, client visuals and gameplay need in-game testing. Build check runs pure fusion tests.
+
+Alpha.3: mirrored gemstone crowns; direct body-relative GeckoLib render with chest clearance; dedicated amulet slot and charm/necklace compatibility. Only one worn amulet is active (dedicated slot takes priority).
