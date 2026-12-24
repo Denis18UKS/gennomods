@@ -25,3 +25,6 @@ sourceSets.main.resources.srcDir 'build/generated/amulet-assets'
 tasks.named('processResources') { dependsOn 'generateAmuletAssets' }
 tasks.register('testFusion', JavaExec) { dependsOn testClasses; classpath=sourceSets.test.runtimeClasspath; mainClass='dev.zunserz.amulets.FusionTest' }
 tasks.named('check') { dependsOn 'testFusion' }
+
+// FusionTest is an executable test, not a JUnit class. check always executes testFusion.
+tasks.named('test') { enabled=false }
