@@ -279,6 +279,12 @@ public final class Masterki {
                         EntityArgument.getPlayer(c,"player"),LongArgumentType.getLong(c,"amount"))))));
         d.register(Commands.literal("masterki")
           .then(Commands.literal("admin").requires(s -> s.hasPermission(2))
+            .then(Commands.literal("limits")
+                .executes(c->adminLimits(c.getSource(),"status"))
+                .then(Commands.literal("true").executes(c->adminLimits(c.getSource(),"true")))
+                .then(Commands.literal("false").executes(c->adminLimits(c.getSource(),"false")))
+                .then(Commands.literal("status").executes(c->adminLimits(c.getSource(),"status")))
+                .then(Commands.literal("reset").executes(c->adminLimits(c.getSource(),"reset"))))
             .then(Commands.literal("restock").executes(c->{
                 Saved.of(c.getSource().getLevel()).restockNow();
                 c.getSource().sendSuccess(()->Component.literal("Masterki: поставка выполнена"),false);return 1;
@@ -319,6 +325,24 @@ public final class Masterki {
         MasterkiContracts.register(d);
         MasterkiOpRecovery.register(d);
     }
+    private static int adminLimits(net.minecraft.commands.CommandSourceStack source,String action){
+        ServerLevel level=source.getLevel();
+        Saved data=Saved.of(level);
+        switch(action){
+            case "true" -> data.setBuybackLimits(true,level);
+            case "false" -> data.setBuybackLimits(false,level);
+            case "reset" -> data.resetBuybackLimits(level);
+            default -> { if(data.buybackLimitsEnabled) data.updateBuybackDay(level); }
+        }
+        String status=data.buybackLimitsEnabled?"включены":"отключены";
+        String message="Суточные лимиты продажи: "+status+
+            ("reset".equals(action)?". Счётчики всех игроков сброшены.":".");
+        source.sendSuccess(()->Component.literal("[Masterki] "+message),false);
+        if(!"status".equals(action)){
+            for(ServerPlayer p:level.getServer().getPlayerList().getPlayers())sync(p,false,"");
+        }
+        return 1;
+    }
     private static int adminMoney(ServerLevel level,ServerPlayer p,long value,boolean set){
         Saved s=Saved.of(level);s.setBalance(p.getUUID(),set?value:Math.addExact(s.balance(p.getUUID()),value));
         sync(p,false,"");return 1;
@@ -348,6 +372,7 @@ public final class Masterki {
     public static void sync(ServerPlayer p,boolean open,String page){
         Saved data=Saved.of(p.serverLevel());
         data.restockIfDue();
+        if(data.buybackLimitsEnabled)data.updateBuybackDay(p.serverLevel());
         List<MasterkiNetwork.Task> tasks=new ArrayList<>();
         long now=System.currentTimeMillis();
         List<String> dailyDone=new ArrayList<>();
@@ -364,7 +389,7 @@ public final class Masterki {
             List.of(),tasks,List.copyOf(data.logs(p.getUUID())),MasterkiLayout.of(p.serverLevel()).entries(),
             nextRotation,MasterkiSchedule.nextCutoff(now),
             rotation.visible(p,now),dailyDone,rotation.bonuses(p,now),
-            rotation.archive(p.getUUID(),now),MasterkiSchedule.zone().getId()));
+            rotation.archive(p.getUUID(),now),MasterkiSchedule.zone().getId(),data.buybackLimitsEnabled));
         if(open)sendCatalog(p,data);
     }
 
@@ -454,7 +479,13 @@ public final class Masterki {
         } else if("sell".equals(req.kind())){
             if(player.getAbilities().instabuild){tell(player,"Продажа в творческом режиме отключена.",ChatFormatting.RED);sync(player,true,"");return;}
             if(itemCount(player,template)<qty){tell(player,"Недостаточно предметов без дополнительных компонентов.",ChatFormatting.RED);sync(player,true,"");return;}
-            if(!data.canSell(player.getUUID(),offer,qty,player.serverLevel())){tell(player,"Личный лимит выкупа этого товара на игровой день исчерпан.",ChatFormatting.RED);sync(player,true,"");return;}
+            if(!data.canSell(player.getUUID(),offer,qty,player.serverLevel())){
+                long remaining=data.remainingBuyback(player.getUUID(),offer,player.serverLevel());
+                tell(player,remaining==0?"Личный лимит выкупа этого товара на игровой день исчерпан.":
+                    "Личный лимит выкупа: сегодня можно продать ещё "+remaining+" шт. (запрошено "+qty+").",
+                    ChatFormatting.RED);
+                sync(player,true,"");return;
+            }
             long earned=safeMultiply(offer.sell,qty);
             if(data.balance(player.getUUID())>Long.MAX_VALUE-earned){sync(player,true,"");return;}
             take(player,template,qty);
@@ -526,6 +557,7 @@ public final class Masterki {
         // The older shared real-world-day counters cannot be attributed to individual
         // players, so they are intentionally not migrated from v1.0.7.
         final Map<UUID,Map<String,Integer>> soldByPlayer=new HashMap<>();
+        boolean buybackLimitsEnabled=false;
         long buybackGameDay=Long.MIN_VALUE;
         long nextRestock=System.currentTimeMillis()+DAY_MS;
         static Saved of(ServerLevel level){
@@ -591,24 +623,34 @@ public final class Masterki {
             nextRestock=System.currentTimeMillis()+DAY_MS;
             setDirty();
         }
-        private void updateBuybackDay(ServerLevel level){
-            // getDayTime() advances with the Overworld day/night cycle (24000 ticks).
-            // A bed skipping the night also advances this calendar-day counter.
-            // Use the Overworld even when the selling player is in another dimension.
-            long currentDay=Math.floorDiv(level.getServer().overworld().getDayTime(),24000L);
-            if(buybackGameDay!=currentDay){
-                buybackGameDay=currentDay;
-                soldByPlayer.clear();
-                setDirty();
-            }
+        private static long buybackDay(ServerLevel level){
+            return Math.floorDiv(level.getServer().overworld().getDayTime(),24000L);
         }
-        boolean canSell(UUID player,Offer offer,int qty,ServerLevel level){
+        void resetBuybackLimits(ServerLevel level){
+            buybackGameDay=buybackDay(level);
+            soldByPlayer.clear();
+            setDirty();
+        }
+        void setBuybackLimits(boolean enabled,ServerLevel level){
+            if(buybackLimitsEnabled==enabled)return;
+            buybackLimitsEnabled=enabled;
+            resetBuybackLimits(level);
+        }
+        private void updateBuybackDay(ServerLevel level){
+            if(buybackGameDay!=buybackDay(level))resetBuybackLimits(level);
+        }
+        long remainingBuyback(UUID player,Offer offer,ServerLevel level){
+            if(!buybackLimitsEnabled)return Long.MAX_VALUE;
             updateBuybackDay(level);
             long cap=offer.daily()>0?2L*offer.daily():8L;
             int sold=soldByPlayer.getOrDefault(player,Map.of()).getOrDefault(offer.id(),0);
-            return qty>0 && (long)sold+qty<=cap;
+            return Math.max(0L,cap-sold);
+        }
+        boolean canSell(UUID player,Offer offer,int qty,ServerLevel level){
+            return qty>0 && qty<=remainingBuyback(player,offer,level);
         }
         void countSell(UUID player,Offer offer,int qty,ServerLevel level){
+            if(!buybackLimitsEnabled)return;
             updateBuybackDay(level);
             soldByPlayer.computeIfAbsent(player,k->new HashMap<>())
                 .merge(offer.id(),qty,(before,added)->
@@ -656,6 +698,7 @@ public final class Masterki {
         }
         @Override public CompoundTag save(CompoundTag tag,HolderLookup.Provider registries){
             tag.putLong("NextRestock",nextRestock);
+            tag.putBoolean("BuybackLimitsEnabled",buybackLimitsEnabled);
             tag.putLong("BuybackGameDay",buybackGameDay);
             ListTag buybacks=new ListTag();
             for(var entry:soldByPlayer.entrySet()){
@@ -705,6 +748,7 @@ public final class Masterki {
             // v1.0.7 used a single global Buybacks map and a real-world BuybackDay.
             // Those keys are ignored: a global count cannot be safely assigned to a
             // player, so every player begins the first new game-day cycle at 0.
+            saved.buybackLimitsEnabled=tag.getBoolean("BuybackLimitsEnabled");
             saved.buybackGameDay=tag.contains("BuybackGameDay",Tag.TAG_LONG)
                 ?tag.getLong("BuybackGameDay"):Long.MIN_VALUE;
             ListTag savedBuybacks=tag.getList("BuybackUsers",Tag.TAG_COMPOUND);
@@ -717,7 +761,7 @@ public final class Masterki {
                     int amount=items.getInt(id);
                     if(amount>0)counts.put(id,amount);
                 }
-                if(!counts.isEmpty())saved.soldByPlayer.put(user.getUUID("UUID"),counts);
+                if(saved.buybackLimitsEnabled&&!counts.isEmpty())saved.soldByPlayer.put(user.getUUID("UUID"),counts);
             }
             if(saved.nextRestock==0)saved.nextRestock=System.currentTimeMillis()+DAY_MS;
             ListTag users=tag.getList("Users",Tag.TAG_COMPOUND);

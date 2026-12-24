@@ -59,7 +59,7 @@ public final class MasterkiNetwork {
     public record Snapshot(boolean open,String tab,long balance,long nextRestock,
                            List<Product> products,List<Task> tasks,List<String> history,List<LayoutEntry> layout,
                            long nextContracts,long dailyReset,List<ContractStatus> contracts,List<String> dailyDone,
-                           List<BonusStatus> bonuses,List<ContractArchive> archived,String scheduleZone)
+                           List<BonusStatus> bonuses,List<ContractArchive> archived,String scheduleZone,boolean buybackLimitsEnabled)
             implements CustomPacketPayload {
         public static final Type<Snapshot> TYPE=new Type<>(ResourceLocation.fromNamespaceAndPath("masterki","state"));
         public static final StreamCodec<RegistryFriendlyByteBuf,Snapshot> CODEC=StreamCodec.of(
@@ -99,6 +99,7 @@ public final class MasterkiNetwork {
                     buf.writeUtf(h.state(),24);buf.writeLong(h.finishedAt());
                 }
                 buf.writeUtf(p.scheduleZone(),64);
+                buf.writeBoolean(p.buybackLimitsEnabled());
             },
             buf->{
                 boolean open=buf.readBoolean();String tab=buf.readUtf(32);
@@ -136,13 +137,13 @@ public final class MasterkiNetwork {
                 for(int i=0;i<archiveCount;i++)archived.add(new ContractArchive(
                     buf.readUtf(128),buf.readVarInt(),buf.readLong(),buf.readUtf(24),buf.readLong()));
                 return new Snapshot(open,tab,balance,next,rows,tasks,history,layout,
-                    nextContracts,dailyReset,contracts,dailyDone,bonuses,archived,buf.readUtf(64));
+                    nextContracts,dailyReset,contracts,dailyDone,bonuses,archived,buf.readUtf(64),buf.readBoolean());
             });
         @Override public Type<? extends CustomPacketPayload> type(){return TYPE;}
     }
 
     public static void register(RegisterPayloadHandlersEvent event){
-        PayloadRegistrar registrar=event.registrar("1");
+        PayloadRegistrar registrar=event.registrar("2");
         registrar.playToServer(Action.TYPE,Action.CODEC,(packet,context)->context.enqueueWork(()->{
             if(context.player() instanceof ServerPlayer player)Masterki.action(player,packet);
         }));

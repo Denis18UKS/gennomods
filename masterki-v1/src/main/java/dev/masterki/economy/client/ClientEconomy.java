@@ -28,7 +28,7 @@ public final class ClientEconomy {
             snapshot.nextRestock(),java.util.List.copyOf(catalog),snapshot.tasks(),
             snapshot.history(),snapshot.layout(),snapshot.nextContracts(),snapshot.dailyReset(),
             snapshot.contracts(),snapshot.dailyDone(),snapshot.bonuses(),
-            snapshot.archived(),snapshot.scheduleZone());
+            snapshot.archived(),snapshot.scheduleZone(),snapshot.buybackLimitsEnabled());
     }
 
     public static void receive(MasterkiNetwork.Snapshot snapshot){

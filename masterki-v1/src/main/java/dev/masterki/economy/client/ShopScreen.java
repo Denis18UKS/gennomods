@@ -459,6 +459,8 @@ public final class ShopScreen extends Screen {
             boolean selling=tab.equals("Продажа");
             labelRow(g,selling?"Цена выкупа:":"Цена покупки:",
                 format(selling?selected.sell():selected.buy())+" М / шт.",198);
+            if(selling&&data.buybackLimitsEnabled())
+                labelRow(g,"Личный лимит/день:",(selected.daily()>0?2L*selected.daily():8L)+" шт.",220);
             labelRow(g,"На складе:",selected.stock()+" шт.",242);
             labelRow(g,"Поставка в сутки:", "+"+selected.daily(),264);
             labelRow(g,"Макс. запас:",selected.cap()+" шт.",286);
