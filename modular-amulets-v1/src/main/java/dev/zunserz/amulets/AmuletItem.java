@@ -17,10 +17,10 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 import dev.zunserz.amulets.client.AmuletRenderer;
 
 public final class AmuletItem extends Item implements GeoItem {
- public enum Kind {PENDANT, CRYSTAL, AMULET}
+ public enum Kind {PENDANT, CRYSTAL, AMULET, BLANK}
  private final Kind kind;private final CrystalData preset;
  private final AnimatableInstanceCache cache=GeckoLibUtil.createInstanceCache(this);
- public AmuletItem(Kind kind,CrystalData preset){super(new Item.Properties().stacksTo(kind==Kind.CRYSTAL?64:1));this.kind=kind;this.preset=preset;}
+ public AmuletItem(Kind kind,CrystalData preset){super(new Item.Properties().stacksTo((kind==Kind.CRYSTAL||kind==Kind.BLANK)?64:1));this.kind=kind;this.preset=preset;}
  public Kind kind(){return kind;} public CrystalData preset(){return preset;}
  @Override public AnimatableInstanceCache getAnimatableInstanceCache(){return cache;}
  @Override public boolean isPerspectiveAware(){return true;}
@@ -55,6 +55,7 @@ public final class AmuletItem extends Item implements GeoItem {
  }
  @Override public void appendHoverText(ItemStack s,TooltipContext ctx,List<Component> lines,TooltipFlag flag){
   CrystalData d=CrystalStacks.read(s);
+  if(kind==Kind.BLANK){lines.add(Component.translatable("tooltip.modularamulets.blank").withStyle(ChatFormatting.AQUA));lines.add(Component.translatable("tooltip.modularamulets.blank_use").withStyle(ChatFormatting.GRAY));return;}
   if(kind==Kind.PENDANT){lines.add(Component.translatable("tooltip.modularamulets.assemble").withStyle(ChatFormatting.GRAY));return;}
   lines.add(Component.literal(String.format("#%06X",d.color())).withColor(d.color()));
   d.effects().forEach((id,n)->lines.add(SpecialNames.label(id).append(" "+n).withStyle(d.active(id)?ChatFormatting.AQUA:ChatFormatting.DARK_GRAY)));

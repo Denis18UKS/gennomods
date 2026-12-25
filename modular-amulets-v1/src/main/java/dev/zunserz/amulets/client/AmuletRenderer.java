@@ -43,7 +43,9 @@ public final class AmuletRenderer extends GeoItemRenderer<AmuletItem> {
    CrystalData data=stack==null?ModularAmulets.BLANK:CrystalStacks.read(stack);
    boolean active=WORN_POSE.get()!=null||Boolean.TRUE.equals(ACTIVE_PREVIEW.get());
    float strength=GemVisual.strength(active,data.activeFraction());
-   FacetedGem.render(pose,buffer,light,overlay,color,strength,data.mass().compareTo(java.math.BigInteger.ONE)>0,System.nanoTime()*1e-9);return;
+   boolean blank=getCurrentItemStack()!=null&&getCurrentItemStack().getItem() instanceof AmuletItem a&&a.kind()==AmuletItem.Kind.BLANK;
+   if(blank){pose.pushPose();pose.translate(0,3.55/16,0);pose.scale(.87f,1.30f,1.7f);pose.translate(0,-3.55/16,0);}
+   try{FacetedGem.render(pose,buffer,light,overlay,color,strength,data.mass().compareTo(java.math.BigInteger.ONE)>0,System.nanoTime()*1e-9);}finally{if(blank)pose.popPose();}return;
   }
   super.renderCubesOfBone(pose,bone,buffer,light,overlay,color);
  }

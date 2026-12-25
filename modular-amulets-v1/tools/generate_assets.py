@@ -61,8 +61,17 @@ for z,r,d in [(-1.48,1.26,.44),(-1.04,1.78,.32),(-.72,2.45,.32),(-.40,2.65,.8),(
 for ang in (0,90,180,270):
  for z in (-1.35,.80):
   gem.append(cube(-1.15,5.25,z,2.3,.35,.55,True,[0,0,ang],[0,3.55,0]))
-for kind in ("pendant","amulet","crystal"):
- if kind=="crystal":
+# Brass cradle encloses the pale, unfinished seed at its base. The crystal itself
+# is the same true faceted renderer, stretched into a distinct raw-cut silhouette.
+blank_mount=[]
+for x,z,w,d in [(-2.2,-1.7,4.4,.48),(-2.2,1.22,4.4,.48),(-2.2,-1.22,.48,2.44),(1.72,-1.22,.48,2.44)]:
+ blank_mount.append(cube(x,.15,z,w,.68,d))
+for x in (-1.9,1.5):
+ for z in (-1.55,1.12):blank_mount.append(cube(x,.68,z,.40,.65,.43))
+for kind in ("pendant","amulet","crystal","blank"):
+ if kind=="blank":
+  bones=[bone("root",[0,3.55,0]),bone("frame_blank",[0,0,0],"root",blank_mount),bone("gem_core",[0,3.55,0],"root",gem)]
+ elif kind=="crystal":
   bones=[bone("root",[0,3.55,0]),bone("gem_core",[0,3.55,0],"root",gem)]
  else:
   bones=[bone("root",[0,9,0]),bone("chain_fixed",[0,9,0],"root",chain),
@@ -77,7 +86,7 @@ for name,length,amp,loop in [("idle",2.4,.8,True),("walk",.9,5,True),("run",.72,
 save("animations/amulet.animation.json",{"format_version":"1.8.0","animations":an})
 # Validate all exported geometry/animation data before Gradle packs it.
 for path in root.rglob("*.json"):json.loads(path.read_text())
-print("Generated 3 modular GeckoLib models, 11 animation clips and atlas")
+print("Generated 4 modular GeckoLib models, 11 animation clips and atlas")
 
 # Individual shard icons, generated from the same palette.
 PALETTE={"ruby":16719928,"sapphire":1462015,"emerald":2218319,"amethyst":10761709,"amber":16752667,"aquamarine":2415085,"diamond":14218751,"onyx":4733256,"topaz":16768813,"jade":10544963,"moonstone":8894719,"sunstone":16762967,"silver":13027798,"garnet":10426170,"tourmaline":3329228,"opal":15263202,"citrine":15241013,"quartz_crystal":16055551,"tanzanite":7686344,"lazurite":3775449,"agate":13613199,"rhodonite":13911691,"larimar":10214632,"labradorite":6841731,"malachite":9424204,"heliodor":15779388,"alexandrite":7683240,"morganite":15380164,"blank":13544056}
@@ -88,3 +97,41 @@ for name,col in PALETTE.items():
   return tuple(min(255,int(((col>>s)&255)*v+35)) for s in (16,8,0))+(255,)
  data=b"".join(b"\0"+bytes(c for x in range(16) for c in shard_pixel(x,y)) for y in range(16))
  p=root/("textures/item/shards/"+name+".png");p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",struct.pack(">IIBBBBB",16,16,8,6,0,0,0))+chunk(b"IDAT",zlib.compress(data))+chunk(b"IEND",b""))
+
+# Pixel-art codex: dark leather cover, gilt spine and corner clasps,
+# inset violet gemstone, ivory page edges. 32x32 native pixel texture.
+def write_icon(name,grid):
+ h=len(grid);w=len(grid[0])
+ data=b"".join(b"\0"+bytes(c for pixel in row for c in pixel) for row in grid)
+ p=root/("textures/item/"+name+".png");p.parent.mkdir(parents=True,exist_ok=True)
+ p.write_bytes(b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",struct.pack(">IIBBBBB",w,h,8,6,0,0,0))+chunk(b"IDAT",zlib.compress(data))+chunk(b"IEND",b""))
+def canvas():return [[(0,0,0,0) for _ in range(32)]for _ in range(32)]
+def rgb(h):return tuple(bytes.fromhex(h))+(255,)
+def poly(grid,points,color):
+ for y in range(32):
+  for x in range(32):
+   inside=False
+   for i,(ax,ay) in enumerate(points):
+    bx,by=points[(i+1)%len(points)]
+    if (ay>y+.5)!=(by>y+.5) and x+.5<(bx-ax)*(y+.5-ay)/(by-ay)+ax:inside=not inside
+   if inside:grid[y][x]=rgb(color)
+def rect(g,x,y,w,h,c):poly(g,[(x,y),(x+w,y),(x+w,y+h),(x,y+h)],c)
+g=canvas()
+poly(g,[(4,7),(24,3),(29,6),(29,25),(8,30),(3,26)],"1b1524")
+poly(g,[(8,10),(28,6),(28,25),(8,29)],"bba98b")
+poly(g,[(9,12),(27,8),(27,23),(9,27)],"ead6ae")
+for y in (17,20,23,26):poly(g,[(9,y),(27,y-4),(27,y-3),(9,y+1)],"bdab8f")
+poly(g,[(3,6),(23,2),(27,5),(26,24),(7,28),(3,25)],"30263e")
+poly(g,[(5,7),(23,4),(25,6),(24,23),(7,26),(5,24)],"514064")
+poly(g,[(7,8),(22,5),(23,7),(22,22),(8,25),(7,23)],"362a49")
+poly(g,[(3,6),(6,7),(6,26),(3,25)],"9e7547")
+for y in (8,13,19,24):rect(g,3,y,4,1,"e6bc74")
+for x,y in [(8,8),(21,5),(8,22),(21,20)]:
+ rect(g,x,y,3,2,"c69957");rect(g,x,y,1,1,"f7db9a")
+poly(g,[(14,9),(18,9),(21,12),(20,17),(16,21),(11,18),(10,13)],"c99b59")
+poly(g,[(14,10),(18,10),(20,13),(19,17),(16,20),(12,17),(11,13)],"7743b1")
+poly(g,[(14,10),(18,10),(16,14),(11,13)],"e5c4ff")
+poly(g,[(11,13),(16,14),(16,20),(12,17)],"ac77e6")
+poly(g,[(16,14),(20,13),(19,17),(16,20)],"633293")
+rect(g,13,12,2,1,"fff1ff")
+write_icon("guide",g)

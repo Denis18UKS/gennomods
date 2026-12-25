@@ -21,13 +21,15 @@ import top.theillusivec4.curios.api.CuriosApi;
 public final class ModularAmulets {
  public static final String ID="modularamulets";
  public static final DeferredRegister.Items ITEMS=DeferredRegister.createItems(ID);
+ public static final DeferredRegister<CreativeModeTab> TABS=DeferredRegister.create(Registries.CREATIVE_MODE_TAB,ID);
  public static final CrystalData BLANK=CrystalData.of(0xffffff,Map.of(),0);
  public static final DeferredItem<AmuletItem> PENDANT=ITEMS.register("pendant",()->new AmuletItem(AmuletItem.Kind.PENDANT,BLANK));
  public static final DeferredItem<AmuletItem> AMULET=ITEMS.register("amulet",()->new AmuletItem(AmuletItem.Kind.AMULET,BLANK));
  public static final DeferredItem<AmuletItem> CRYSTAL=ITEMS.register("crystal",()->new AmuletItem(AmuletItem.Kind.CRYSTAL,BLANK));
  public record GemType(String id,DeferredItem<AmuletItem> item,DeferredItem<Item> shard,int chance) {}
  public static final List<GemType> GEMS=new ArrayList<>();
- public static final DeferredItem<Item> BLANK_GEM=ITEMS.register("crystal_blank",()->new Item(new Item.Properties()));
+ public static final DeferredItem<AmuletItem> BLANK_GEM=ITEMS.register("crystal_blank",()->new AmuletItem(AmuletItem.Kind.BLANK,CrystalData.of(0xbde9ef,Map.of(),0).withFrame(0xb78842)));
+ public static final DeferredItem<GuideItem> GUIDE=ITEMS.register("guide",GuideItem::new);
  public static final DeferredItem<AmuletItem> RUBY=crystal("ruby",0xff2038,"minecraft:strength",0,15);
  public static final DeferredItem<AmuletItem> SAPPHIRE=crystal("sapphire",0x164eff,"minecraft:water_breathing",0,25);
  public static final DeferredItem<AmuletItem> EMERALD=crystal("emerald",0x21d94f,"minecraft:regeneration",0,15);
@@ -61,19 +63,24 @@ public final class ModularAmulets {
   var shard=ITEMS.register(id+"_shard",()->new Item(new Item.Properties()));
   GEMS.add(new GemType(id,item,shard,chance));return item;
  }
+ public static ItemStack assembled(ItemStack gem){return CrystalStacks.write(new ItemStack(AMULET.get()),CrystalStacks.read(gem).withFrame(BLANK.frame()));}
+ public static ItemStack exampleComposite(){return CrystalStacks.fuse(new ItemStack(RUBY.get()),new ItemStack(SAPPHIRE.get()));}
+ public static final DeferredHolder<CreativeModeTab,CreativeModeTab> AMULET_TAB=TABS.register("amulets",()->CreativeModeTab.builder()
+  .title(net.minecraft.network.chat.Component.translatable("itemGroup.modularamulets.amulets"))
+  .icon(()->new ItemStack(AMETHYST.get()))
+  .displayItems((params,out)->{
+   out.accept(GUIDE.get());out.accept(PENDANT.get());out.accept(BLANK_GEM.get());
+   for(var g:GEMS)out.accept(g.item().get());
+   out.accept(exampleComposite());out.accept(assembled(new ItemStack(AMETHYST.get())));
+   for(var g:GEMS)out.accept(g.shard().get());
+  }).build());
  public ModularAmulets(IEventBus bus){
-  ITEMS.register(bus);bus.addListener(this::tab);bus.addListener(this::commonSetup);
+  ITEMS.register(bus);TABS.register(bus);bus.addListener(this::commonSetup);
   NeoForge.EVENT_BUS.addListener(AmuletCommands::register);
   NeoForge.EVENT_BUS.addListener(this::tick);
   NeoForge.EVENT_BUS.addListener(AmuletPowers::death);
   NeoForge.EVENT_BUS.addListener(AmuletPowers::experience);
   NeoForge.EVENT_BUS.addListener(AmuletPowers::fall);
- }
- private void tab(BuildCreativeModeTabContentsEvent event){
-  if(event.getTabKey()==CreativeModeTabs.TOOLS_AND_UTILITIES){
-   event.accept(PENDANT.get());event.accept(BLANK_GEM.get());for(var x:GEMS){event.accept(x.item().get());event.accept(x.shard().get());}
-   event.accept(CrystalStacks.write(new ItemStack(AMULET.get()),AMETHYST.get().preset()));
-  }
  }
  private void commonSetup(net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event){
   event.enqueueWork(()->{
