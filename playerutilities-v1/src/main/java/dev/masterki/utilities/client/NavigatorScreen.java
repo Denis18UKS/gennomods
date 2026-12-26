@@ -27,9 +27,11 @@ public final class NavigatorScreen extends Screen{
   NavigatorClient.lastWarp=warp;NavigatorClient.lastDimension=dimension;
  }
  private int w(){return Math.min(width-12,650);}private int h(){return Math.min(height-10,440);}private int l(){return (width-w())/2;}private int t(){return (height-h())/2;}
- private int areaTop(){return t()+106;}private int areaBottom(){return t()+h()-30;}
- private int cols(){return Math.max(1,Math.min(4,(w()-24)/130));}
- private int cw(){return (w()-24-(cols()-1)*8)/cols();}private int imageH(){return Math.max(30,Math.min(92,cw()*9/16));}private int cardH(){return imageH()+64;}
+ private int areaTop(){return t()+100;}private int areaBottom(){return t()+h()-26;}
+ private int viewport(){return Math.max(1,areaBottom()-areaTop());}
+ private boolean compact(){return viewport()<132;}
+ private int cols(){return Math.max(1,Math.min(4,(w()-24)/(compact()?112:145)));}
+ private int cw(){return (w()-24-(cols()-1)*8)/cols();}private int detailsH(){return compact()?48:64;}private int imageH(){return Math.max(24,Math.min(Math.min(92,cw()*9/16),viewport()-detailsH()));}private int cardH(){return imageH()+detailsH();}
  private boolean canEdit(){return !warp||state()!=null&&state().admin();}
  private List<String> dimensions(){LinkedHashSet<String> set=new LinkedHashSet<>(List.of("minecraft:overworld","minecraft:the_nether","minecraft:the_end"));if(state()!=null){set.addAll(state().dimensions());state().points().forEach(p->set.add(p.dimension()));}return new ArrayList<>(set);}
  private int accent(){return switch(dimension){case "minecraft:overworld"->0xff80c8ab;case "minecraft:the_nether"->0xffed947a;case "minecraft:the_end"->0xffc7a6fa;default->0xff8dc4ec;};}
@@ -41,7 +43,7 @@ public final class NavigatorScreen extends Screen{
   if(sort.equals("favorite"))comp=Comparator.comparing(Point::favorite).reversed().thenComparing(comp);
   list.sort(comp);return list;
  }
- private int maxScroll(){int total=filtered().size()+(canEdit()&&!favoritesOnly&&(search==null||search.getValue().isBlank())?1:0);int rows=(total+cols()-1)/cols();return Math.max(0,rows*(cardH()+8)-(areaBottom()-areaTop()));}
+ private int maxScroll(){int total=filtered().size()+(canEdit()&&!favoritesOnly&&(search==null||search.getValue().isBlank())?1:0);int rows=(total+cols()-1)/cols();return Math.max(0,rows*cardH()+Math.max(0,rows-1)*8-viewport());}
  private void switchTab(boolean next){warp=next;NavigatorClient.lastWarp=warp;scroll=0;}
  private void dim(String d){dimension=d;NavigatorClient.lastDimension=d;scroll=0;}
  private void box(GuiGraphics g,int x,int y,int w,int h,int fill,int border){g.fill(x+1,y,x+w-1,y+h,fill);g.fill(x,y+1,x+w,y+h-1,fill);g.fill(x+2,y,x+w-2,y+1,border);g.fill(x+2,y+h-1,x+w-2,y+h,border);g.fill(x,y+2,x+1,y+h-2,border);g.fill(x+w-1,y+2,x+w,y+h-2,border);}
@@ -60,7 +62,8 @@ public final class NavigatorScreen extends Screen{
   int w=cw(),ih=imageH(),h=cardH();boolean hover=inside(mx,my,x,y,w,h);
   box(g,x,y,w,h,hover?0xff2e3949:0xff222b39,hover?accent():0xff3b485b);
   ResourceLocation tex=NavigatorClient.texture(p);if(tex!=null){
-   g.pose().pushPose();g.pose().translate(x+2,y+2,0);g.pose().scale((w-4)/320f,(ih-2)/180f,1);g.blit(tex,0,0,0,0,320,180,320,180);g.pose().popPose();
+   float s=Math.max((w-4)/320f,(ih-2)/180f);int drawW=Math.round(320*s),drawH=Math.round(180*s);int px=x+2+(w-4-drawW)/2,py=y+2+(ih-2-drawH)/2;
+   g.enableScissor(x+2,y+2,x+w-2,y+ih);g.pose().pushPose();g.pose().translate(px,py,0);g.pose().scale(s,s,1);g.blit(tex,0,0,0,0,320,180,320,180);g.pose().popPose();g.disableScissor();
   }else placeholder(g,x+2,y+2,w-4,ih-2,p.dimension());
   g.fill(x+2,y+ih-16,x+w-2,y+ih,0xb51b2330);g.renderItem(icon(p.icon()),x+4,y+ih-18);
   g.drawString(font,font.plainSubstrByWidth(dimName(p.dimension()),w-47),x+23,y+ih-11,0xffe1e9f4);
@@ -68,8 +71,8 @@ public final class NavigatorScreen extends Screen{
   clippedHit(x+w-25,y+3,23,21,()->NavigatorClient.action("favorite",warp,p.id()));
   int ty=y+ih+6;g.drawString(font,font.plainSubstrByWidth(p.name(),w-14),x+7,ty,0xfff2f5fb);
   g.drawString(font,font.plainSubstrByWidth(String.format(Locale.ROOT,"%.0f / %.0f / %.0f",p.x(),p.y(),p.z()),w-14),x+7,ty+12,0xffa4b3c8);
-  if(!p.description().isBlank())g.drawString(font,font.plainSubstrByWidth(p.description(),w-14),x+7,ty+23,0xffbbc9d9);
-  int by=y+h-22;box(g,x+5,by,w-32,17,0xff304751,accent());g.drawCenteredString(font,tr("teleport"),x+5+(w-32)/2,by+5,0xffd7f0e9);
+  if(!compact()&&!p.description().isBlank())g.drawString(font,font.plainSubstrByWidth(p.description(),w-14),x+7,ty+23,0xffbbc9d9);
+  int by=y+h-19;box(g,x+5,by,w-32,17,0xff304751,accent());g.drawCenteredString(font,tr("teleport"),x+5+(w-32)/2,by+5,0xffd7f0e9);
   clippedHit(x+5,by,w-32,17,()->NavigatorClient.action("teleport",warp,p.id()));
   box(g,x+w-23,by,18,17,0xff303c4d,0xff536073);g.drawCenteredString(font,"…",x+w-14,by+4,0xffd6e0ef);
   clippedHit(x+w-23,by,18,17,()->minecraft.setScreen(new PointEditor(this,p,warp,false)));
@@ -79,7 +82,7 @@ public final class NavigatorScreen extends Screen{
   float fade=Math.clamp((System.nanoTime()-opened)/180000000f,0f,1f);
   g.fill(0,0,width,height,((int)(135*fade)<<24)|0x101723);
   box(g,x,y,w,h,0xf518202d,0xff53627a);g.fillGradient(x+2,y+2,x+w-2,y+34,0xff303e52,0xff202a3a);
-  g.renderItem(new ItemStack(Items.COMPASS),x+11,y+9);g.drawString(font,title,x+32,y+9,0xffeff5ff);g.drawString(font,"PLAYER UTILITIES  /  1.0.2",x+32,y+20,0xff9aacc2);
+  g.renderItem(new ItemStack(Items.COMPASS),x+11,y+9);g.drawString(font,title,x+32,y+9,0xffeff5ff);g.drawString(font,"PLAYER UTILITIES  /  1.0.3",x+32,y+20,0xff9aacc2);
   button(g,mx,my,x+w-25,y+8,17,17,"×",false,this::onClose);
   int half=(w-32)/2;button(g,mx,my,x+12,y+36,half,18,text("homes"),!warp,()->switchTab(false));button(g,mx,my,x+16+half,y+36,half,18,text("warps"),warp,()->switchTab(true));
   List<String> dims=dimensions();int dw=Math.max(62,(w-54)/Math.min(5,dims.size())),slots=Math.max(1,(w-54)/dw);dimScroll=Math.clamp(dimScroll,0,Math.max(0,dims.size()-slots));
@@ -105,5 +108,7 @@ public final class NavigatorScreen extends Screen{
  @Override public boolean mouseClicked(double mx,double my,int b){if(b==0){for(Hit hit:List.copyOf(hits))if(hit.has(mx,my)){hit.fn.run();return true;}}return super.mouseClicked(mx,my,b);}
  @Override public boolean mouseScrolled(double x,double y,double dx,double dy){if(y>=t()+57&&y<t()+74)dimScroll+=dy>0?-1:1;else scroll=Math.clamp(scroll+(dy>0?-34:34),0,maxScroll());return true;}
  @Override public boolean keyPressed(int key,int scan,int mods){if(key==GLFW.GLFW_KEY_ESCAPE){onClose();return true;}return super.keyPressed(key,scan,mods);}
+ // Custom screen draws its own backdrop. Do not blur the foreground widgets.
+ @Override public void renderBackground(GuiGraphics g,int mx,int my,float partial){}
  @Override public boolean isPauseScreen(){return false;}
 }

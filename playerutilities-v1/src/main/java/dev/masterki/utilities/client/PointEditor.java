@@ -38,5 +38,7 @@ final class PointEditor extends Screen{
   super.render(g,mx,my,partial);
  }
  @Override public void onClose(){minecraft.setScreen(back);}
+ // Custom screen draws its own backdrop. Do not blur the foreground widgets.
+ @Override public void renderBackground(GuiGraphics g,int mx,int my,float partial){}
  @Override public boolean isPauseScreen(){return false;}
 }
