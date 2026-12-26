@@ -45,6 +45,7 @@ public final class PlayerUtilities {
     private record Request(UUID sender, long expiresAt) {}
 
     public PlayerUtilities(IEventBus modBus) {
+        modBus.addListener(NavigatorNetwork::register);
         NeoForge.EVENT_BUS.addListener(this::onCommands);
         NeoForge.EVENT_BUS.addListener(this::onDeath);
     }
@@ -60,6 +61,7 @@ public final class PlayerUtilities {
 
     private void onCommands(RegisterCommandsEvent event) {
         CommandDispatcher<CommandSourceStack> root = event.getDispatcher();
+        Navigator.registerCommands(root);
         root.register(Commands.literal("tpa").then(Commands.argument("player", EntityArgument.player())
             .executes(c -> request(c.getSource().getPlayerOrException(), EntityArgument.getPlayer(c, "player")))));
         root.register(Commands.literal("tpaccept").executes(c -> accept(c.getSource().getPlayerOrException())));

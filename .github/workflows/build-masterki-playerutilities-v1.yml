@@ -64,3 +64,23 @@ jobs:
             git commit -m "Publish Masterki Economy ${VERSION} jar [skip ci]"
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
+
+      - name: Publish Player Utilities JAR to dist
+        if: matrix.project == 'playerutilities-v1'
+        run: |
+          set -euo pipefail
+          VERSION=$(sed -n "s/^version='\\([^']*\\)'/\\1/p" playerutilities-v1/build.gradle)
+          test -n "$VERSION"
+          ARTIFACT=$(find playerutilities-v1/build/libs -maxdepth 1 -name '*.jar' -type f | head -n 1)
+          test -f "$ARTIFACT"
+          mkdir -p dist
+          TARGET="dist/Player-Utilities-${VERSION}-NeoForge-1.21.1.jar"
+          cp "$ARTIFACT" "$TARGET"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f "$TARGET"
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish Player Utilities ${VERSION} jar [skip ci]"
+            git pull --rebase origin "$GITHUB_REF_NAME"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
