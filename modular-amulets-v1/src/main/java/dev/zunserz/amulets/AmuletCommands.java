@@ -26,6 +26,9 @@ public final class AmuletCommands {
  private static int rgb(String s){if(!s.matches("#?[0-9a-fA-F]{6}"))throw new IllegalArgumentException("Expected 6 hexadecimal digits");return Integer.parseInt(s.replace("#",""),16);}
  private static String effect(String s){ResourceLocation id=ResourceLocation.tryParse(s);if(id==null||(!BuiltInRegistries.MOB_EFFECT.containsKey(id)&&!SpecialNames.IDS.contains(id.toString())))throw new IllegalArgumentException("Unknown effect: "+s);return id.toString();}
  public static void register(RegisterCommandsEvent e){
+  e.getDispatcher().register(Commands.literal("amulet_level").then(Commands.argument("effect",net.minecraft.commands.arguments.ResourceLocationArgument.id())
+   .suggests((c,b)->{var p=c.getSource().getEntity();if(p instanceof net.minecraft.server.level.ServerPlayer player)return net.minecraft.commands.SharedSuggestionProvider.suggest(ModularAmulets.worn(player).map(CrystalStacks::read).map(CrystalData::keys).orElse(Set.of()),b);return b.buildFuture();})
+   .then(Commands.argument("level",IntegerArgumentType.integer(0,256)).executes(c->level(c.getSource(),net.minecraft.commands.arguments.ResourceLocationArgument.getId(c,"effect").toString(),IntegerArgumentType.getInteger(c,"level"))))));
   e.getDispatcher().register(Commands.literal("amulet_extract").executes(c->AmuletExtraction.extract(c.getSource().getPlayerOrException())?1:0));
   e.getDispatcher().register(Commands.literal("amulet_toggle")
    .then(Commands.literal("all").then(Commands.argument("enabled",BoolArgumentType.bool()).executes(c->toggle(c.getSource(),null,BoolArgumentType.getBool(c,"enabled")))))
@@ -43,6 +46,9 @@ public final class AmuletCommands {
    .then(Commands.literal("name").then(Commands.argument("name",StringArgumentType.greedyString()).executes(c->{var s=c.getSource().getPlayerOrException().getMainHandItem();if(!(s.getItem() instanceof AmuletItem))return 0;s.set(DataComponents.CUSTOM_NAME,Component.literal(StringArgumentType.getString(c,"name")));return 1;})))
    .then(Commands.literal("template").then(Commands.literal("save").then(Commands.argument("name",StringArgumentType.word()).executes(c->template(c.getSource(),StringArgumentType.getString(c,"name"),true))))
     .then(Commands.literal("load").then(Commands.argument("name",StringArgumentType.word()).executes(c->template(c.getSource(),StringArgumentType.getString(c,"name"),false))))));
+ }
+ private static int level(CommandSourceStack s,String id,int value){
+  try{var p=s.getPlayerOrException();if(p.isSpectator())return 0;var stack=ModularAmulets.worn(p).orElse(ItemStack.EMPTY);if(stack.isEmpty())return 0;var data=CrystalStacks.read(stack);if(data.maxLevel(id)==0||value>data.maxLevel(id)||value<0){s.sendFailure(Component.translatable("message.modularamulets.level_invalid"));return 0;}CrystalStacks.write(stack,data.selectLevel(id,value));return 1;}catch(Exception ex){return 0;}
  }
  private static int toggle(CommandSourceStack s,String id,boolean on){
   try{var p=s.getPlayerOrException();var held=ModularAmulets.worn(p).orElse(ItemStack.EMPTY);if(held.isEmpty())return 0;var d=CrystalStacks.read(held);if(id!=null&&!d.keys().contains(id))return 0;CrystalStacks.write(held,id==null?d.all(on):d.toggle(id,on));return 1;}catch(Exception ex){return 0;}

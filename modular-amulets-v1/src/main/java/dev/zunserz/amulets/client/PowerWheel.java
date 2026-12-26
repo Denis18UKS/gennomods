@@ -38,8 +38,12 @@ public final class PowerWheel extends Screen {
  }
  private int pages(){return Math.max(1,(keys.size()+PAGE-1)/PAGE);}
  private int count(){return Math.min(PAGE,keys.size()-page*PAGE);}
- private int cx(){return width/2;} private int cy(){return (height-18)/2;}
- private float outer(){return Math.max(14,Math.min(100,Math.min(width/2f-10,(height-(pages()>1?120:104))/2f)));}
+ private int cx(){return width/2;} private int cy(){return (height-45)/2;}
+ private int controlsY(){return height-46;}
+ private String selectedId(){return focus>=0&&focus<count()?keys.get(page*PAGE+focus):null;}
+ private int step(){return hasShiftDown()?10:1;}
+ private void adjust(int delta){String id=selectedId();if(id==null)return;int current=data.selectedLevel(id),max=data.maxLevel(id),next=Math.clamp(current+delta,1,max);if(next==current)return;boolean active=data.active(id);data=data.selectLevel(id,next);if(minecraft.getConnection()!=null)minecraft.getConnection().sendCommand("amulet_level "+id+" "+next);if(!active){data=data.toggle(id,false);send(id,false);}}
+ private float outer(){return Math.max(14,Math.min(100,Math.min(width/2f-10,(height-(pages()>1?145:129))/2f)));}
  private float inner(){return outer()*.48f;}
  private double angle(int i){return -Math.PI/2+2*Math.PI*i/Math.max(1,count());}
  private double half(){return Math.PI/Math.max(1,count())-.035;}
@@ -55,7 +59,9 @@ public final class PowerWheel extends Screen {
  private int bw(){return Math.min(115,Math.max(60,(width-24)/2));}
  private boolean within(double x,double y,int l,int t,int w,int h){return x>=l&&x<l+w&&y>=t&&y<t+h;}
  @Override public boolean mouseClicked(double mx,double my,int button){
-  if(button!=0||closing!=0)return false;int i=hit(mx,my);if(i>=0){toggle(i);return true;}
+  if(closing!=0)return false;
+  if(button==0&&selectedId()!=null){int y=controlsY();if(within(mx,my,cx()-87,y,20,18)){adjust(-step());return true;}if(within(mx,my,cx()+67,y,20,18)){adjust(step());return true;}if(within(mx,my,cx()-65,y,40,18)){toggle(focus);return true;}}
+  int i=hit(mx,my);if(i>=0&&(button==0||button==1)){focus=i;if(button==1)toggle(i);return true;}if(button!=0)return false;
   if(within(mx,my,cx()-bw()-3,height-25,bw(),19)){all(true);return true;}
   if(within(mx,my,cx()+3,height-25,bw(),19)){all(false);return true;}
   if(pages()>1&&within(mx,my,cx()-51,27,19,15)){page=Math.max(0,page-1);focus=-1;return true;}
@@ -63,10 +69,13 @@ public final class PowerWheel extends Screen {
   return super.mouseClicked(mx,my,button);
  }
  @Override public boolean mouseScrolled(double x,double y,double horizontal,double vertical){
+  if(selectedId()!=null&&within(x,y,cx()-87,controlsY(),174,18)&&vertical!=0){adjust(vertical>0?step():-step());return true;}
   if(pages()>1&&vertical!=0){page=Math.clamp(page+(vertical>0?-1:1),0,pages()-1);focus=-1;return true;}return false;
  }
  @Override public boolean keyPressed(int key,int scan,int mods){
   if(key==GLFW.GLFW_KEY_ESCAPE||KEY.matches(key,scan)){onClose();return true;}
+  if(selectedId()!=null&&(key==GLFW.GLFW_KEY_EQUAL||key==GLFW.GLFW_KEY_KP_ADD)){adjust(step());return true;}
+  if(selectedId()!=null&&(key==GLFW.GLFW_KEY_MINUS||key==GLFW.GLFW_KEY_KP_SUBTRACT)){adjust(-step());return true;}
   if(key>=GLFW.GLFW_KEY_1&&key<=GLFW.GLFW_KEY_8&&key-GLFW.GLFW_KEY_1<count()){toggle(key-GLFW.GLFW_KEY_1);return true;}
   return super.keyPressed(key,scan,mods);
  }
@@ -90,7 +99,7 @@ public final class PowerWheel extends Screen {
   arc(b,m,x,y,0,r+3,0,Math.PI*2,alpha(0xea17131e,opacity),alpha(0xea17131e,opacity));
   arc(b,m,x,y,r+1,r+3,0,Math.PI*2,alpha(0xff625569,opacity),alpha(0xff332d3c,opacity));
   for(int i=0;i<count();i++){
-   boolean on=data.active(keys.get(page*PAGE+i)),hover=i==hovered;
+   boolean on=data.active(keys.get(page*PAGE+i)),hover=i==hovered||i==focus;
    double a=angle(i)-half(),z=angle(i)+half();
    int near=on?mix(0xff201a2a,accent,.23f):0xff24222c;
    int far=on?mix(0xff201a2a,accent,.48f):0xff34313b;
@@ -136,7 +145,7 @@ public final class PowerWheel extends Screen {
    for(int i=0;i<count();i++){
     String id=keys.get(page*PAGE+i);float radius=(outer()+inner())/2;int x=cx()+Math.round(radius*(float)Math.cos(angle(i))),y=cy()+Math.round(radius*(float)Math.sin(angle(i)));
     effectIcon(g,id,x,y-(outer()>55?5:0));
-    if(outer()>55){String level=id.equals(CrystalData.CREEPER)?data.repel()+"m":Integer.toString(data.effects().getOrDefault(id,1));g.drawCenteredString(font,(data.active(id)?"+ ":"- ")+level,x,y+7,data.active(id)?0xffede5ff:0xffaaa3b0);}
+    if(outer()>55){String level=id.equals(CrystalData.CREEPER)?data.selectedLevel(id)+"m":Integer.toString(data.selectedLevel(id));g.drawCenteredString(font,(data.active(id)?"+ ":"- ")+level,x,y+7,data.active(id)?0xffede5ff:0xffaaa3b0);}
    }
    ModularAmulets.primary(minecraft.player).ifPresent(s->{
     ItemStack copy=CrystalStacks.write(s.stack().copy(),data);
@@ -149,15 +158,14 @@ public final class PowerWheel extends Screen {
   int active=data.keys().size()-data.disabled().size();
   g.drawCenteredString(font,Component.translatable("gui.modularamulets.active_count",active,keys.size()),cx(),17,active>0?accent():0xffa49ba8);
   if(pages()>1){pill(g,cx()-51,27,19,15,Component.literal("<"),mx,my,false);pill(g,cx()+32,27,19,15,Component.literal(">"),mx,my,false);g.drawCenteredString(font,(page+1)+"/"+pages(),cx(),31,0xffc7bacd);}
-  int detail=hovered>=0?hovered:focus;
+  int detail=focus>=0?focus:hovered;
   if(detail>=0&&detail<count()){
    String id=keys.get(page*PAGE+detail);
    String label=font.plainSubstrByWidth(SpecialNames.label(id).getString(),width-12);
-   g.drawCenteredString(font,label,cx(),height-49,0xffeee8f5);
-   Component state=Component.translatable(data.active(id)?"gui.modularamulets.enabled":"gui.modularamulets.disabled");
-   Component value=id.equals(CrystalData.CREEPER)?Component.translatable("gui.modularamulets.radius",data.repel()):Component.translatable("gui.modularamulets.level",data.effects().getOrDefault(id,1));
-   g.drawCenteredString(font,state.copy().append("  ·  ").append(value),cx(),height-38,data.active(id)?accent():0xffaaa3b0);
-  }else g.drawCenteredString(font,Component.translatable("gui.modularamulets.hint"),cx(),height-42,0xffb7acbf);
+   g.drawCenteredString(font,label,cx(),height-59,0xffeee8f5);
+   String value=data.selectedLevel(id)+" / "+data.maxLevel(id)+(id.equals(CrystalData.CREEPER)?" m":"");
+   int yy=controlsY();if(focus>=0){pill(g,cx()-87,yy,20,18,Component.literal("−"),mx,my,data.selectedLevel(id)>1);pill(g,cx()+67,yy,20,18,Component.literal("+"),mx,my,data.selectedLevel(id)<data.maxLevel(id));pill(g,cx()-65,yy,40,18,Component.translatable(data.active(id)?"gui.modularamulets.short_on":"gui.modularamulets.short_off"),mx,my,data.active(id));g.drawCenteredString(font,value,cx()+21,yy+5,data.active(id)?accent():0xffaaa3b0);}else g.drawCenteredString(font,value,cx(),yy+5,0xffaaa3b0);
+  }else g.drawCenteredString(font,Component.translatable("gui.modularamulets.hint"),cx(),height-46,0xffb7acbf);
   pill(g,cx()-bw()-3,height-25,bw(),19,Component.translatable("gui.modularamulets.on"),mx,my,active>0);
   pill(g,cx()+3,height-25,bw(),19,Component.translatable("gui.modularamulets.off"),mx,my,active==0);
  }

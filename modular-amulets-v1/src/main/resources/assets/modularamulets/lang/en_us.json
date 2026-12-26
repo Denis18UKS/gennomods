@@ -88,7 +88,7 @@
   "gui.modularamulets.disabled": "Disabled",
   "gui.modularamulets.level": "Level %s",
   "gui.modularamulets.radius": "Radius: %s blocks",
-  "gui.modularamulets.hint": "Click a sector to toggle its power",
+  "gui.modularamulets.hint": "Left: select · Right: toggle",
   "itemGroup.modularamulets.amulets": "Modular Amulets",
   "item.modularamulets.guide": "Crystal Codex",
   "tooltip.modularamulets.guide": "Right-click to open the illustrated guide",
@@ -107,7 +107,7 @@
   "guide.modularamulets.wear.title": "Assembly & wearing",
   "guide.modularamulets.wear.body": "Hold the empty pendant in your main hand and a crystal in your offhand. Right-click. Equip the result in the Curios Amulets slot. Charm and Necklace are supported too; only one amulet is active, with the dedicated slot taking priority.\n\nUnequip the amulet, hold it in the main hand and press the extraction key (default K, configurable in Controls). /amulet_extract needs no OP; sneak + right-click also works.",
   "guide.modularamulets.powers.title": "Powers & wheel",
-  "guide.modularamulets.powers.body": "Equip an amulet and press G (rebindable in Controls). Click the wheel sectors to toggle powers. Use the all-on/off buttons or additional pages. Disabling a power does not delete it.\n\nActive amulets shimmer. Partial activation reduces the intensity. No active powers means no magical shimmer.",
+  "guide.modularamulets.powers.body": "Equip an amulet and press G (rebindable in Controls). Click the wheel sectors to toggle powers. Use the all-on/off buttons or additional pages. Disabling a power does not delete it.\n\nActive amulets shimmer. Partial activation reduces the intensity. No active powers means no magical shimmer.\n\nLeft-click selects an effect. −/+ adjust its level within its potential; hold Shift for steps of 10. Right-click toggles. Reducing the level never lowers the maximum.",
   "guide.modularamulets.fusion.title": "Fusion",
   "guide.modularamulets.fusion.body": "Place two whole crystals in a Basin under a Press. Fusion is guaranteed. The result inherits both sets of powers; identical powers increase within supported limits. Repeat as often as needed.\n\nColor is independent of powers: red and blue produce purple, but not night vision unless a component had it. JEI examples are not a limit on combinations.",
   "guide.modularamulets.creator.title": "Customization",
@@ -242,5 +242,8 @@
   "key.modularamulets.extract": "Extract crystal",
   "tooltip.modularamulets.extract": "%s — extract crystal; /amulet_extract",
   "message.modularamulets.extract_hold": "Hold an assembled amulet in your main hand.",
-  "message.modularamulets.extract_success": "Crystal extracted."
+  "message.modularamulets.extract_success": "Crystal extracted.",
+  "gui.modularamulets.short_on": "ON",
+  "gui.modularamulets.short_off": "OFF",
+  "message.modularamulets.level_invalid": "Level unavailable or effect absent."
 }

@@ -17,20 +17,20 @@ public final class AmuletPowers {
  private static final String PREFIX="modularamulets:";
  private record Applied(int amplifier,int until){}
  private static final Map<ServerPlayer,Map<Holder<MobEffect>,Applied>> APPLIED=new WeakHashMap<>();
- public static int power(CrystalData d,String id){return d!=null&&d.active(PREFIX+id)?Math.min(16,d.effects().getOrDefault(PREFIX+id,0)):0;}
+ public static int power(CrystalData d,String id){return d!=null&&d.active(PREFIX+id)?Math.min(16,d.effectiveLevel(PREFIX+id)):0;}
  private static CrystalData data(ServerPlayer p){return p.isSpectator()?null:ModularAmulets.worn(p).map(CrystalStacks::read).orElse(null);}
  public static void tick(ServerPlayer p,CrystalData d){
   Map<Holder<MobEffect>,Applied> owned=APPLIED.computeIfAbsent(p,k->new HashMap<>());
   // Clear only effects installed by this amulet, rather than other potion effects.
   for(var it=owned.entrySet().iterator();it.hasNext();){var e=it.next();var current=p.getEffect(e.getKey());String id=e.getKey().unwrapKey().map(k->k.location().toString()).orElse("");
-   boolean periodic=id.equals("minecraft:absorption")&&power(d,"periodic_absorption")>0;
-   if(!periodic&&(d==null||!d.active(id)||d.effects().getOrDefault(id,0)-1!=e.getValue().amplifier())){
+   boolean periodic=id.equals("minecraft:absorption")&&power(d,"periodic_absorption")>0&&Math.min(3,power(d,"periodic_absorption")-1)==e.getValue().amplifier();
+   if(!periodic&&(d==null||!d.active(id)||d.effectiveLevel(id)-1!=e.getValue().amplifier())){
     if(current!=null&&current.getAmplifier()==e.getValue().amplifier()&&Math.abs(current.getDuration()-(e.getValue().until()-p.tickCount))<=2&&current.isAmbient()&&!current.isVisible())p.removeEffect(e.getKey());
     it.remove();
    }else if(current==null)it.remove();
   }
-  if(p.tickCount%10==0&&d!=null)d.effects().forEach((id,l)->{
-   if(!d.active(id)||id.startsWith(PREFIX))return;ResourceLocation loc=ResourceLocation.tryParse(id);if(loc==null)return;
+  if(p.tickCount%10==0&&d!=null)d.effects().forEach((id,max)->{
+   int l=d.effectiveLevel(id);if(l<=0||id.startsWith(PREFIX))return;ResourceLocation loc=ResourceLocation.tryParse(id);if(loc==null)return;
    BuiltInRegistries.MOB_EFFECT.getHolder(ResourceKey.create(Registries.MOB_EFFECT,loc)).ifPresent(effect->{
     var current=p.getEffect(effect);int duration=id.equals("minecraft:night_vision")?260:40;
     if(current==null||current.getAmplifier()<l-1||current.getAmplifier()==l-1&&current.getDuration()<duration-12){
@@ -57,7 +57,8 @@ public final class AmuletPowers {
   int item=power(d,"item_magnet"),xp=power(d,"xp_magnet");
   if(item>0)for(ItemEntity e:p.serverLevel().getEntitiesOfClass(ItemEntity.class,p.getBoundingBox().inflate(3+item),x->x.isAlive()&&!x.hasPickUpDelay()))pull(e,p);
   if(xp>0)for(ExperienceOrb e:p.serverLevel().getEntitiesOfClass(ExperienceOrb.class,p.getBoundingBox().inflate(4+xp),Entity::isAlive))pull(e,p);
-  if(d.repel()>0&&d.active(CrystalData.CREEPER))for(Creeper c:p.serverLevel().getEntitiesOfClass(Creeper.class,p.getBoundingBox().inflate(d.repel()),x->x.distanceToSqr(p)<(double)d.repel()*d.repel()&&!x.isIgnited())){
+  int radius=d.effectiveLevel(CrystalData.CREEPER);
+  if(radius>0)for(Creeper c:p.serverLevel().getEntitiesOfClass(Creeper.class,p.getBoundingBox().inflate(radius),x->x.distanceToSqr(p)<(double)radius*radius&&!x.isIgnited())){
    if(c.getTarget()==p)c.setTarget(null);if(c.getTarget()!=null)continue;c.setSwellDir(-1);
    Vec3 v=c.position().subtract(p.position()).multiply(1,0,1).normalize();if(v.lengthSqr()<.01)v=new Vec3(1,0,0);
    Vec3 dest=c.position().add(v.scale(6));c.getNavigation().moveTo(dest.x,dest.y,dest.z,1.3);
