@@ -91,7 +91,7 @@ public final class ModularAmulets {
    CuriosApi.registerCurioPredicate(ResourceLocation.fromNamespaceAndPath(ID,"assembled_amulet"),s->s.stack().is(AMULET.get()));
    CuriosApi.registerCurio(AMULET.get(),new top.theillusivec4.curios.api.type.capability.ICurioItem(){
     @Override public boolean canEquip(top.theillusivec4.curios.api.SlotContext ctx,ItemStack stack){return slotPriority(ctx.identifier())<3;}
-    @Override public boolean canEquipFromUse(top.theillusivec4.curios.api.SlotContext ctx,ItemStack stack){return canEquip(ctx,stack);}
+    @Override public boolean canEquipFromUse(top.theillusivec4.curios.api.SlotContext ctx,ItemStack stack){return !ctx.entity().isShiftKeyDown()&&canEquip(ctx,stack);}
    });
   });
  }

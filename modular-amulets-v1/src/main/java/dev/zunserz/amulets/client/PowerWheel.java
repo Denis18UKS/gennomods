@@ -21,11 +21,12 @@ import org.joml.Matrix4f;
 import dev.zunserz.amulets.*;
 
 public final class PowerWheel extends Screen {
+ private static final KeyMapping EXTRACT=new KeyMapping("key.modularamulets.extract",InputConstants.Type.KEYSYM,GLFW.GLFW_KEY_K,"key.categories.modularamulets");
  private static final KeyMapping KEY=new KeyMapping("key.modularamulets.radial",InputConstants.Type.KEYSYM,GLFW.GLFW_KEY_G,"key.categories.modularamulets");
  @EventBusSubscriber(modid=ModularAmulets.ID,value=Dist.CLIENT,bus=EventBusSubscriber.Bus.MOD)
- public static class ModEvents {@SubscribeEvent public static void keys(RegisterKeyMappingsEvent e){e.register(KEY);}}
+ public static class ModEvents {@SubscribeEvent public static void keys(RegisterKeyMappingsEvent e){e.register(KEY);e.register(EXTRACT);}}
  @EventBusSubscriber(modid=ModularAmulets.ID,value=Dist.CLIENT)
- public static class GameEvents {@SubscribeEvent public static void tick(ClientTickEvent.Post e){var mc=Minecraft.getInstance();while(KEY.consumeClick())if(mc.player!=null&&mc.screen==null&&ModularAmulets.primary(mc.player).isPresent())mc.setScreen(new PowerWheel());}}
+ public static class GameEvents {@SubscribeEvent public static void tick(ClientTickEvent.Post e){var mc=Minecraft.getInstance();while(EXTRACT.consumeClick())if(mc.player!=null&&mc.screen==null&&mc.getConnection()!=null&&CrystalStacks.isAmulet(mc.player.getMainHandItem()))mc.getConnection().sendCommand("amulet_extract");while(KEY.consumeClick())if(mc.player!=null&&mc.screen==null&&ModularAmulets.primary(mc.player).isPresent())mc.setScreen(new PowerWheel());}}
  private CrystalData data;private final List<String> keys=new ArrayList<>();private int page;
  private static final int PAGE=8;
  private long opened=System.nanoTime(),closing=0;

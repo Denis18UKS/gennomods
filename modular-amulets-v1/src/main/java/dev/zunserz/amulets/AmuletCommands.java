@@ -26,6 +26,7 @@ public final class AmuletCommands {
  private static int rgb(String s){if(!s.matches("#?[0-9a-fA-F]{6}"))throw new IllegalArgumentException("Expected 6 hexadecimal digits");return Integer.parseInt(s.replace("#",""),16);}
  private static String effect(String s){ResourceLocation id=ResourceLocation.tryParse(s);if(id==null||(!BuiltInRegistries.MOB_EFFECT.containsKey(id)&&!SpecialNames.IDS.contains(id.toString())))throw new IllegalArgumentException("Unknown effect: "+s);return id.toString();}
  public static void register(RegisterCommandsEvent e){
+  e.getDispatcher().register(Commands.literal("amulet_extract").executes(c->AmuletExtraction.extract(c.getSource().getPlayerOrException())?1:0));
   e.getDispatcher().register(Commands.literal("amulet_toggle")
    .then(Commands.literal("all").then(Commands.argument("enabled",BoolArgumentType.bool()).executes(c->toggle(c.getSource(),null,BoolArgumentType.getBool(c,"enabled")))))
    .then(Commands.argument("effect",net.minecraft.commands.arguments.ResourceLocationArgument.id()).then(Commands.argument("enabled",BoolArgumentType.bool()).executes(c->toggle(c.getSource(),net.minecraft.commands.arguments.ResourceLocationArgument.getId(c,"effect").toString(),BoolArgumentType.getBool(c,"enabled"))))));

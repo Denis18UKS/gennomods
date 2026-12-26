@@ -39,16 +39,15 @@ public final class AmuletItem extends Item implements GeoItem {
    if(!level.isClientSide){
     CrystalData d=CrystalStacks.read(off).withFrame(CrystalStacks.read(held).frame());
     ItemStack result=CrystalStacks.write(new ItemStack(ModularAmulets.AMULET.get()),d);
+    var name=off.get(DataComponents.CUSTOM_NAME);if(name!=null)result.set(DataComponents.CUSTOM_NAME,name);
     off.shrink(1);return InteractionResultHolder.success(result);
    }
    return InteractionResultHolder.success(held);
   }
   if(kind==Kind.AMULET&&player.isShiftKeyDown()){
    if(!level.isClientSide){
-    CrystalData d=CrystalStacks.read(held);
-    ItemStack gem=CrystalStacks.write(new ItemStack(ModularAmulets.CRYSTAL.get()),d);
-    if(!player.addItem(gem))player.drop(gem,false);
-    return InteractionResultHolder.success(CrystalStacks.write(new ItemStack(ModularAmulets.PENDANT.get()),ModularAmulets.BLANK.withFrame(d.frame())));
+    if(AmuletExtraction.extract(player))return InteractionResultHolder.success(player.getMainHandItem());
+    return InteractionResultHolder.fail(held);
    }
    return InteractionResultHolder.success(held);
   }
@@ -62,6 +61,6 @@ public final class AmuletItem extends Item implements GeoItem {
   lines.add(Component.literal(String.format("#%06X",d.color())).withColor(d.color()));
   d.effects().forEach((id,n)->lines.add(SpecialNames.label(id).append(" "+n).withStyle(d.active(id)?ChatFormatting.AQUA:ChatFormatting.DARK_GRAY)));
   if(d.repel()>0)lines.add(Component.translatable("tooltip.modularamulets.repel",d.repel()).withStyle(d.active(CrystalData.CREEPER)?ChatFormatting.GREEN:ChatFormatting.DARK_GRAY));
-  if(kind==Kind.AMULET)lines.add(Component.translatable("tooltip.modularamulets.equip").withStyle(ChatFormatting.GRAY));
+  if(kind==Kind.AMULET){lines.add(Component.translatable("tooltip.modularamulets.equip").withStyle(ChatFormatting.GRAY));lines.add(Component.translatable("tooltip.modularamulets.extract",Component.keybind("key.modularamulets.extract")).withStyle(ChatFormatting.AQUA));}
  }
 }

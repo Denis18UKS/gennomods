@@ -3,7 +3,7 @@
   "item.modularamulets.crystal": "Composite crystal",
   "item.modularamulets.amulet": "Modular amulet",
   "tooltip.modularamulets.assemble": "Right-click with a crystal in offhand",
-  "tooltip.modularamulets.equip": "Equip in Amulets, Charm or Necklace. Sneak + use: remove crystal.",
+  "tooltip.modularamulets.equip": "Right-click to equip in Curios.",
   "tooltip.modularamulets.repel": "Repels creepers within %s blocks",
   "item.modularamulets.ruby": "Ruby",
   "item.modularamulets.sapphire": "Sapphire",
@@ -105,7 +105,7 @@
   "guide.modularamulets.shards.title": "Shards",
   "guide.modularamulets.shards.body": "Do not throw shards away. Repress four matching shards in a Basin for a 25–30% chance. Failure returns 1–3 shards.\n\nNine identical shards in a 3×3 grid of Create Mechanical Crafters guarantee a whole crystal. Different shard types cannot restore one base gem.",
   "guide.modularamulets.wear.title": "Assembly & wearing",
-  "guide.modularamulets.wear.body": "Hold the empty pendant in your main hand and a crystal in your offhand. Right-click. Equip the result in the Curios Amulets slot. Charm and Necklace are supported too; only one amulet is active, with the dedicated slot taking priority.\n\nTo extract the crystal, unequip the amulet, hold it and sneak-right-click.",
+  "guide.modularamulets.wear.body": "Hold the empty pendant in your main hand and a crystal in your offhand. Right-click. Equip the result in the Curios Amulets slot. Charm and Necklace are supported too; only one amulet is active, with the dedicated slot taking priority.\n\nUnequip the amulet, hold it in the main hand and press the extraction key (default K, configurable in Controls). /amulet_extract needs no OP; sneak + right-click also works.",
   "guide.modularamulets.powers.title": "Powers & wheel",
   "guide.modularamulets.powers.body": "Equip an amulet and press G (rebindable in Controls). Click the wheel sectors to toggle powers. Use the all-on/off buttons or additional pages. Disabling a power does not delete it.\n\nActive amulets shimmer. Partial activation reduces the intensity. No active powers means no magical shimmer.",
   "guide.modularamulets.fusion.title": "Fusion",
@@ -118,7 +118,7 @@
   "jei.modularamulets.extract": "Crystal extraction",
   "jei.modularamulets.fuse": "Fusion example",
   "jei.modularamulets.assemble.hint": "Pendant in main hand, gem in offhand. Right-click.",
-  "jei.modularamulets.extract.hint": "Unequip, then sneak + right-click while holding the amulet.",
+  "jei.modularamulets.extract.hint": "Unequip and hold in main hand. K (configurable) or /amulet_extract.",
   "jei.modularamulets.fuse.hint": "Two gems in a Basin under a Press. 100%. Powers are inherited.",
   "jei.modularamulets.gem_chance": "Production chance: %s%%.",
   "jei.modularamulets.gem_press": "Made with a Create Press over a Basin. Used for pendants and fusion.",
@@ -238,5 +238,9 @@
   "guide.modularamulets.ores.body": "28 deep ores generate in new Overworld chunks at Y -59…0. Common: up to Y 0, rare: up to -20, exceptional: up to -32. Swamps are the richest deposits, with mangrove swamps second. Use iron pickaxes for most ores and diamond for exceptional ores. Mining yields shards; Fortune increases the yield. Silk Touch preserves the ore block: smelt it in a furnace or blast furnace to obtain one complete crystal (100%). Shards can be restored using a Create Press or Mechanical Crafter. Old chunks do not regenerate.",
   "jei.modularamulets.ore": "Ores are richest in swamps, followed by mangrove swamps. Mining yields shards; Fortune increases yields. Silk Touch preserves the block, which smelts into a whole crystal. %s",
   "jei.modularamulets.shard_mining": "Also mined from deep ore, most abundant in swamps. %s",
-  "jei.modularamulets.gem_smelting": "Alternative to Create: smelt the matching Silk Touch ore in a furnace or blast furnace. Output: one whole crystal, guaranteed."
+  "jei.modularamulets.gem_smelting": "Alternative to Create: smelt the matching Silk Touch ore in a furnace or blast furnace. Output: one whole crystal, guaranteed.",
+  "key.modularamulets.extract": "Extract crystal",
+  "tooltip.modularamulets.extract": "%s — extract crystal; /amulet_extract",
+  "message.modularamulets.extract_hold": "Hold an assembled amulet in your main hand.",
+  "message.modularamulets.extract_success": "Crystal extracted."
 }
