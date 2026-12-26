@@ -20,7 +20,7 @@ public final class NavigatorScreen extends Screen{
  private String text(String id,Object... a){return tr(id,a).getString();}
  private State state(){return NavigatorClient.state;}
  void notice(String key){notice=key;noticeTime=System.currentTimeMillis();}
- void refresh(State s){if(!s.message().isEmpty())notice(s.message());scroll=Math.min(scroll,maxScroll());}
+ void refresh(State s){if(!s.message().isEmpty())notice(s.message());if(s.message().equals("created")&&minecraft.level!=null){dimension=minecraft.level.dimension().location().toString();NavigatorClient.lastDimension=dimension;search.setValue("");favoritesOnly=false;scroll=0;}scroll=Math.min(scroll,maxScroll());}
  @Override protected void init(){
   if(dimension.isEmpty()){dimension=minecraft.level==null?"minecraft:overworld":minecraft.level.dimension().location().toString();if(!NavigatorClient.lastDimension.isEmpty()&&dimensions().contains(NavigatorClient.lastDimension))dimension=NavigatorClient.lastDimension;}
   String old=search==null?"":search.getValue();search=new EditBox(font,l()+12,t()+75,Math.max(45,w()-186),20,tr("search"));search.setMaxLength(48);search.setValue(old);search.setHint(tr("search"));search.setResponder(v->scroll=0);addRenderableWidget(search);
@@ -87,7 +87,7 @@ public final class NavigatorScreen extends Screen{
   button(g,mx,my,x+w-25,y+57,13,16,"›",false,()->dimScroll++);
   button(g,mx,my,x+w-166,y+75,66,20,text("sort_"+sort),false,()->{sort=switch(sort){case "name"->"favorite";case "favorite"->"distance";default->"name";};scroll=0;});
   button(g,mx,my,x+w-96,y+75,36,20,"★",favoritesOnly,()->{favoritesOnly=!favoritesOnly;scroll=0;});
-  button(g,mx,my,x+w-56,y+75,44,20,"↻",false,()->NavigatorClient.action("open",warp,Navigator.NONE));
+  button(g,mx,my,x+w-56,y+75,44,20,"↻",false,()->NavigatorClient.action("refresh",warp,Navigator.NONE));
   super.render(g,mx,my,pt);
   List<Point> rows=filtered();int cols=cols(),cw=cw(),ch=cardH();g.enableScissor(x+10,areaTop(),x+w-10,areaBottom());
   for(int i=0;i<rows.size();i++){int cx=x+12+(i%cols)*(cw+8),cy=areaTop()+(i/cols)*(ch+8)-scroll;if(cy+ch>areaTop()&&cy<areaBottom())card(g,rows.get(i),cx,cy,mx,my);}

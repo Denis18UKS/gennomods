@@ -28,6 +28,7 @@ public final class NavigatorClient{
    Minecraft mc=Minecraft.getInstance();while(KEY.consumeClick())if(mc.player!=null&&mc.screen==null&&pending==null)send(new Action("open",lastWarp,Navigator.NONE,"","","",new byte[0]));
    if(pending!=null&&(mc.player==null||mc.level==null)){mc.options.hideGui=previousHud;pending=null;returnScreen=null;}
   }
+  @SubscribeEvent public static void hand(RenderHandEvent e){if(pending!=null)e.setCanceled(true);}
   @SubscribeEvent public static void post(RenderFrameEvent.Post e){if(pending!=null&&++frames>=2)capture();}
   @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut e){clear();}
  }

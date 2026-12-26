@@ -59,7 +59,7 @@ public final class Navigator{
   if(a.op().equals("photo_get")){
    if(visible(p,e)&&e.photo.length>0&&throttle(PHOTO_TIME,p,90))PacketDistributor.sendToPlayer(p,new Photo(e.id,e.revision,e.photo));return;
   }
-  if(a.op().equals("open")){if(throttle(ACTION_TIME,p,160))snapshot(p,true,a.warp(),"");return;}
+  if(a.op().equals("open")||a.op().equals("refresh")){if(throttle(ACTION_TIME,p,160))snapshot(p,a.op().equals("open"),a.warp(),"");return;}
   if(!throttle(ACTION_TIME,p,180)){reply(p,a.warp(),"slow");return;}
   String result="denied";
   try{

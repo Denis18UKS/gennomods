@@ -7,7 +7,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 public final class NavigatorNetwork{
- public static final int MAX_PHOTO=48000, MAX_POINTS=384;
+ public static final int MAX_PHOTO=28000, MAX_POINTS=384;
  private static ResourceLocation id(String s){return ResourceLocation.fromNamespaceAndPath("playerutilities",s);}
  public record Point(UUID id,boolean warp,String name,String description,String icon,String dimension,double x,double y,double z,boolean favorite,long revision){}
  public record Action(String op,boolean warp,UUID id,String name,String description,String icon,byte[] photo) implements CustomPacketPayload{

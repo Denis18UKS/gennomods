@@ -5,3 +5,7 @@ base.archivesName='player-utilities-neoforge-1.21.1'
 java.toolchain.languageVersion=JavaLanguageVersion.of(21)
 neoForge { version='21.1.250'; runs { server { server(); programArgument '--nogui' }; client { client() } } }
 tasks.withType(JavaCompile).configureEach { options.encoding='UTF-8' }
+
+tasks.named('test') { enabled=false }
+tasks.register('testPhotos',JavaExec) { dependsOn testClasses; classpath=sourceSets.test.runtimeClasspath; mainClass='dev.masterki.utilities.PhotoCodecTest' }
+tasks.named('check') { dependsOn 'testPhotos' }
