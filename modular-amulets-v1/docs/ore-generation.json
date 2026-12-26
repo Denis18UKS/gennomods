@@ -1,0 +1,198 @@
+{
+  "ruby": {
+    "min": -59,
+    "max": -27,
+    "rarity": 18,
+    "size": 3,
+    "color": 16719928
+  },
+  "sapphire": {
+    "min": -59,
+    "max": -16,
+    "rarity": 12,
+    "size": 4,
+    "color": 1462015
+  },
+  "emerald": {
+    "min": -59,
+    "max": -27,
+    "rarity": 18,
+    "size": 3,
+    "color": 2218319
+  },
+  "amethyst": {
+    "min": -59,
+    "max": -27,
+    "rarity": 18,
+    "size": 3,
+    "color": 10761709
+  },
+  "amber": {
+    "min": -59,
+    "max": -27,
+    "rarity": 18,
+    "size": 3,
+    "color": 16752667
+  },
+  "aquamarine": {
+    "min": -59,
+    "max": -16,
+    "rarity": 12,
+    "size": 4,
+    "color": 2415085
+  },
+  "diamond": {
+    "min": -59,
+    "max": -40,
+    "rarity": 30,
+    "size": 2,
+    "color": 14218751
+  },
+  "onyx": {
+    "min": -59,
+    "max": -27,
+    "rarity": 18,
+    "size": 3,
+    "color": 4733256
+  },
+  "topaz": {
+    "min": -59,
+    "max": -27,
+    "rarity": 18,
+    "size": 3,
+    "color": 16768813
+  },
+  "jade": {
+    "min": -59,
+    "max": -16,
+    "rarity": 12,
+    "size": 4,
+    "color": 10544963
+  },
+  "moonstone": {
+    "min": -59,
+    "max": -27,
+    "rarity": 18,
+    "size": 3,
+    "color": 8894719
+  },
+  "sunstone": {
+    "min": -59,
+    "max": -27,
+    "rarity": 18,
+    "size": 3,
+    "color": 16762967
+  },
+  "silver": {
+    "min": -59,
+    "max": -40,
+    "rarity": 30,
+    "size": 2,
+    "color": 13027798
+  },
+  "garnet": {
+    "min": -59,
+    "max": -40,
+    "rarity": 30,
+    "size": 2,
+    "color": 10426170
+  },
+  "tourmaline": {
+    "min": -59,
+    "max": -27,
+    "rarity": 18,
+    "size": 3,
+    "color": 3329228
+  },
+  "opal": {
+    "min": -59,
+    "max": -27,
+    "rarity": 18,
+    "size": 3,
+    "color": 15263202
+  },
+  "citrine": {
+    "min": -59,
+    "max": -27,
+    "rarity": 18,
+    "size": 3,
+    "color": 15241013
+  },
+  "quartz_crystal": {
+    "min": -59,
+    "max": -16,
+    "rarity": 12,
+    "size": 4,
+    "color": 16055551
+  },
+  "tanzanite": {
+    "min": -59,
+    "max": -27,
+    "rarity": 18,
+    "size": 3,
+    "color": 7686344
+  },
+  "lazurite": {
+    "min": -59,
+    "max": -16,
+    "rarity": 12,
+    "size": 4,
+    "color": 3775449
+  },
+  "agate": {
+    "min": -59,
+    "max": -27,
+    "rarity": 18,
+    "size": 3,
+    "color": 13613199
+  },
+  "rhodonite": {
+    "min": -59,
+    "max": -40,
+    "rarity": 30,
+    "size": 2,
+    "color": 13911691
+  },
+  "larimar": {
+    "min": -59,
+    "max": -16,
+    "rarity": 12,
+    "size": 4,
+    "color": 10214632
+  },
+  "labradorite": {
+    "min": -59,
+    "max": -40,
+    "rarity": 30,
+    "size": 2,
+    "color": 6841731
+  },
+  "malachite": {
+    "min": -59,
+    "max": -27,
+    "rarity": 18,
+    "size": 3,
+    "color": 9424204
+  },
+  "heliodor": {
+    "min": -59,
+    "max": -40,
+    "rarity": 30,
+    "size": 2,
+    "color": 15779388
+  },
+  "alexandrite": {
+    "min": -59,
+    "max": -40,
+    "rarity": 30,
+    "size": 2,
+    "color": 7683240
+  },
+  "morganite": {
+    "min": -59,
+    "max": -40,
+    "rarity": 30,
+    "size": 2,
+    "color": 15380164
+  }
+}

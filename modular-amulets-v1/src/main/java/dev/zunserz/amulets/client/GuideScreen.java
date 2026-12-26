@@ -9,7 +9,8 @@ import net.minecraft.world.item.*;
 import org.lwjgl.glfw.GLFW;
 import dev.zunserz.amulets.*;
 public final class GuideScreen extends Screen{
- private static final String[] CHAPTERS={"welcome","blank","press","shards","wear","powers","fusion","creator","catalog"};
+ private static final String[] CHAPTERS={"welcome","blank","press","shards","wear","powers","fusion","creator","ores","catalog"};
+ private static final int CATALOG=CHAPTERS.length-1;
  private int chapter,offset,catalogPage;
  private GuideScreen(){super(Component.translatable("item.modularamulets.guide"));}
  public static void open(){Minecraft.getInstance().setScreen(new GuideScreen());}
@@ -30,12 +31,12 @@ public final class GuideScreen extends Screen{
   case 1->new ItemStack(ModularAmulets.BLANK_GEM.get());case 2->new ItemStack(Items.ANVIL);
   case 3->new ItemStack(ModularAmulets.RUBY.get());case 4->new ItemStack(ModularAmulets.PENDANT.get());
   case 5->new ItemStack(ModularAmulets.AMETHYST.get());case 6->ModularAmulets.exampleComposite();
-  case 7->new ItemStack(Items.WRITABLE_BOOK);case 8->new ItemStack(ModularAmulets.DIAMOND.get());default->new ItemStack(ModularAmulets.GUIDE.get());};}
+  case 7->new ItemStack(Items.WRITABLE_BOOK);case 8->new ItemStack(ModularAmulets.GEMS.getFirst().oreItem().get());case 9->new ItemStack(ModularAmulets.DIAMOND.get());default->new ItemStack(ModularAmulets.GUIDE.get());};}
  private java.util.List<FormattedCharSequence> textLines(){return font.split(tr(CHAPTERS[chapter]+".body"),Math.max(30,contentW()));}
  private int maxOffset(){return Math.max(0,textLines().size()-Math.max(1,(contentBottom()-contentTop()-31)/11));}
  private int perPage(){return Math.max(1,(contentBottom()-contentTop()-5)/38);}
  private int catalogPages(){return Math.max(1,(ModularAmulets.GEMS.size()+perPage()-1)/perPage());}
- private void move(int dir){if(chapter==8){int next=catalogPage+dir;if(next>=0&&next<catalogPages()){catalogPage=next;return;}}select(chapter+dir);}
+ private void move(int dir){if(chapter==CATALOG){int next=catalogPage+dir;if(next>=0&&next<catalogPages()){catalogPage=next;return;}}select(chapter+dir);}
  private void button(GuiGraphics g,int x,int y,int w,int h,String label,int mx,int my,boolean on){
   boolean over=hit(mx,my,x,y,w,h);int color=on?0xffead5a0:0xff9d835d;
   g.fill(x,y,x+w,y+h,over?0xff5d486d:0xff382c48);g.fill(x,y,x+w,y+1,color);g.fill(x,y+h-1,x+w,y+h,color);
@@ -65,7 +66,7 @@ public final class GuideScreen extends Screen{
   g.drawString(font,font.plainSubstrByWidth(tr(CHAPTERS[chapter]+".title").getString(),cw),cx,t+36,0xff49314e,false);
   int y=contentTop();
   g.enableScissor(cx,y,cx+cw,contentBottom());
-  if(chapter!=8){
+  if(chapter!=CATALOG){
    g.renderItem(icon(),cx,y+2);
    g.drawString(font,tr("chapter",chapter+1,CHAPTERS.length),cx+22,y+6,0xff846744,false);
    var lines=textLines();int yy=y+28;
@@ -85,9 +86,9 @@ public final class GuideScreen extends Screen{
   }
   g.disableScissor();
   int by=t+h-24;button(g,cx,by,24,17,"‹",mx,my,false);button(g,cx+cw-24,by,24,17,"›",mx,my,false);
-  String page=chapter==8?(catalogPage+1)+" / "+catalogPages():(chapter+1)+" / "+CHAPTERS.length;
+  String page=chapter==CATALOG?(catalogPage+1)+" / "+catalogPages():(chapter+1)+" / "+CHAPTERS.length;
   g.drawCenteredString(font,page,cx+cw/2,by+5,0xff5d435c);
-  if(chapter!=8&&maxOffset()>0)g.fill(cx+cw-2,contentTop()+27+(int)((contentBottom()-contentTop()-35)*offset/(float)maxOffset()),cx+cw,contentTop()+33+(int)((contentBottom()-contentTop()-35)*offset/(float)maxOffset()),0xffad8858);
+  if(chapter!=CATALOG&&maxOffset()>0)g.fill(cx+cw-2,contentTop()+27+(int)((contentBottom()-contentTop()-35)*offset/(float)maxOffset()),cx+cw,contentTop()+33+(int)((contentBottom()-contentTop()-35)*offset/(float)maxOffset()),0xffad8858);
  }
  @Override public boolean mouseClicked(double x,double y,int b){if(b!=0)return false;int l=left(),t=top(),w=panelW(),h=panelH();
   if(hit(x,y,l+w-24,t+9,15,16)){onClose();return true;}
@@ -96,7 +97,7 @@ public final class GuideScreen extends Screen{
   if(hit(x,y,contentX()+contentW()-24,t+h-24,24,17)){move(1);return true;}
   return super.mouseClicked(x,y,b);
  }
- @Override public boolean mouseScrolled(double x,double y,double horizontal,double vertical){if(chapter==8)catalogPage=Math.clamp(catalogPage+(vertical>0?-1:1),0,catalogPages()-1);else offset=Math.clamp(offset+(vertical>0?-3:3),0,maxOffset());return true;}
+ @Override public boolean mouseScrolled(double x,double y,double horizontal,double vertical){if(chapter==CATALOG)catalogPage=Math.clamp(catalogPage+(vertical>0?-1:1),0,catalogPages()-1);else offset=Math.clamp(offset+(vertical>0?-3:3),0,maxOffset());return true;}
  @Override public boolean keyPressed(int key,int scan,int mods){if(key==GLFW.GLFW_KEY_LEFT){move(-1);return true;}if(key==GLFW.GLFW_KEY_RIGHT){move(1);return true;}return super.keyPressed(key,scan,mods);}
  @Override public boolean isPauseScreen(){return false;}
 }

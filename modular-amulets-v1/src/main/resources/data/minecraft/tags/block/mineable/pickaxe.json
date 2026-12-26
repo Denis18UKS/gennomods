@@ -1,0 +1,33 @@
+{
+  "replace": false,
+  "values": [
+    "modularamulets:ruby_ore",
+    "modularamulets:sapphire_ore",
+    "modularamulets:emerald_ore",
+    "modularamulets:amethyst_ore",
+    "modularamulets:amber_ore",
+    "modularamulets:aquamarine_ore",
+    "modularamulets:diamond_ore",
+    "modularamulets:onyx_ore",
+    "modularamulets:topaz_ore",
+    "modularamulets:jade_ore",
+    "modularamulets:moonstone_ore",
+    "modularamulets:sunstone_ore",
+    "modularamulets:silver_ore",
+    "modularamulets:garnet_ore",
+    "modularamulets:tourmaline_ore",
+    "modularamulets:opal_ore",
+    "modularamulets:citrine_ore",
+    "modularamulets:quartz_crystal_ore",
+    "modularamulets:tanzanite_ore",
+    "modularamulets:lazurite_ore",
+    "modularamulets:agate_ore",
+    "modularamulets:rhodonite_ore",
+    "modularamulets:larimar_ore",
+    "modularamulets:labradorite_ore",
+    "modularamulets:malachite_ore",
+    "modularamulets:heliodor_ore",
+    "modularamulets:alexandrite_ore",
+    "modularamulets:morganite_ore"
+  ]
+}

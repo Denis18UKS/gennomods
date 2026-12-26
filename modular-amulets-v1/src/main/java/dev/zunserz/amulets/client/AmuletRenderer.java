@@ -34,7 +34,12 @@ public final class AmuletRenderer extends GeoItemRenderer<AmuletItem> {
   if(motion!=null&&bone.getName().equals("sway")){
    bone.setRotX(0);bone.setRotZ(0);
   }
-  try{super.renderRecursively(pose,item,bone,type,buffers,buffer,rerender,partial,light,overlay,color);}
+  try{super.renderRecursively(pose,item,bone,type,buffers,buffer,rerender,partial,light,overlay,color);
+   if(!rerender&&stack!=null&&bone.getName().equals("gem_core")&&(WORN_POSE.get()!=null||Boolean.TRUE.equals(ACTIVE_PREVIEW.get()))){
+    CrystalData data=CrystalStacks.read(stack);float active=data.activeFraction();
+    if(active>0){pose.pushPose();try{software.bernie.geckolib.util.RenderUtil.prepMatrixForBone(pose,bone);FacetedGem.emissive(pose,buffers.getBuffer(RenderType.eyes(getTextureLocation(item))),overlay,0xff000000|data.color(),active,data.mass().compareTo(java.math.BigInteger.ONE)>0,System.nanoTime()*1e-9);}finally{pose.popPose();}}
+   }
+  }
   finally{bone.setRotX(rx);bone.setRotZ(rz);bone.setScaleX(sx);bone.setScaleY(sy);bone.setScaleZ(sz);}
  }
  @Override public void renderCubesOfBone(PoseStack pose,GeoBone bone,VertexConsumer buffer,int light,int overlay,int color){
@@ -45,7 +50,8 @@ public final class AmuletRenderer extends GeoItemRenderer<AmuletItem> {
    float strength=GemVisual.strength(active,data.activeFraction());
    boolean blank=getCurrentItemStack()!=null&&getCurrentItemStack().getItem() instanceof AmuletItem a&&a.kind()==AmuletItem.Kind.BLANK;
    if(blank){pose.pushPose();pose.translate(0,3.55/16,0);pose.scale(.87f,1.30f,1.7f);pose.translate(0,-3.55/16,0);}
-   try{FacetedGem.render(pose,buffer,light,overlay,color,strength,data.mass().compareTo(java.math.BigInteger.ONE)>0,System.nanoTime()*1e-9);}finally{if(blank)pose.popPose();}return;
+   boolean shard=stack!=null&&stack.getItem() instanceof AmuletItem a&&a.kind()==AmuletItem.Kind.SHARD;
+   try{if(shard)ShardMesh.render(pose,buffer,light,overlay,color);else FacetedGem.render(pose,buffer,light,overlay,color,strength,data.mass().compareTo(java.math.BigInteger.ONE)>0,System.nanoTime()*1e-9);}finally{if(blank)pose.popPose();}return;
   }
   super.renderCubesOfBone(pose,bone,buffer,light,overlay,color);
  }

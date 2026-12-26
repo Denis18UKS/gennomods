@@ -27,7 +27,34 @@ final class FacetedGem {
   }
   for(int i=0;i<8;i++){int j=(i+1)%8;facet(pose,b,light,overlay,color,active,mixed,seconds,RINGS[0][i],RINGS[0][j],CENTER[0],CENTER[0],1f);facet(pose,b,light,overlay,color,active,mixed,seconds,RINGS[5][j],RINGS[5][i],CENTER[1],CENTER[1],1f);}
  }
- private static void facet(PoseStack pose,VertexConsumer b,int light,int overlay,int color,float active,boolean mixed,double seconds,Vector3f a,Vector3f q,Vector3f c,Vector3f d,float brightness){
+ static void emissive(PoseStack pose,VertexConsumer b,int overlay,int color,float active,boolean mixed,double seconds){
+  // Separate additive render pass, restricted to crystal facets; no world light.
+  for(int layer=0;layer<2;layer++){
+   float scale=layer==0?1.012f:1.075f;
+   pose.pushPose();pose.translate(0,3.55/16,0);pose.scale(scale,scale,scale);pose.translate(0,-3.55/16,0);
+   for(int r=0;r<RINGS.length-1;r++)for(int i=0;i<8;i++){
+    int j=(i+1)%8;glowFace(pose,b,overlay,color,active,mixed,seconds,layer,RINGS[r][i],RINGS[r][j],RINGS[r+1][j],RINGS[r+1][i]);
+   }
+   for(int i=0;i<8;i++){int j=(i+1)%8;glowFace(pose,b,overlay,color,active,mixed,seconds,layer,RINGS[0][i],RINGS[0][j],CENTER[0],CENTER[0]);glowFace(pose,b,overlay,color,active,mixed,seconds,layer,RINGS[5][j],RINGS[5][i],CENTER[1],CENTER[1]);}
+   pose.popPose();
+  }
+ }
+ private static void glowFace(PoseStack pose,VertexConsumer b,int overlay,int color,float active,boolean mixed,double seconds,int layer,Vector3f a,Vector3f q,Vector3f c,Vector3f d){
+  Vector3f n=new Vector3f(q).sub(a).cross(new Vector3f(c).sub(a)).normalize();
+  boolean reverse=n.dot(new Vector3f(a).add(q).add(c).div(3).sub(0,3.55f/16,0))<0;
+  if(reverse)n.negate();Vector3f normal=pose.last().normal().transform(n).normalize();
+  for(Vector3f v:reverse?new Vector3f[]{d,c,q,a}:new Vector3f[]{a,q,c,d}){
+   float wave=GemVisual.wave(seconds,v.x,v.y,v.z);
+   float strength=active*(layer==0?.09f+.58f*wave*wave*wave:.025f+.07f*wave*wave);
+   int tint=GemVisual.color(color,mixed,active,wave,1f,.02f);
+   // Premultiply RGB as additive eyes blend may ignore source alpha.
+   int rgb=0xff000000;
+   for(int shift:new int[]{16,8,0})rgb|=Math.round(((tint>>shift)&255)*strength)<<shift;
+   Vector3f pos=pose.last().pose().transformPosition(new Vector3f(v));
+   b.addVertex(pos.x,pos.y,pos.z,rgb,63.5f/64,63.5f/64,overlay,0x00f000f0,normal.x,normal.y,normal.z);
+  }
+ }
+ static void facet(PoseStack pose,VertexConsumer b,int light,int overlay,int color,float active,boolean mixed,double seconds,Vector3f a,Vector3f q,Vector3f c,Vector3f d,float brightness){
   Vector3f n=new Vector3f(q).sub(a).cross(new Vector3f(c).sub(a)).normalize();
   // Flip inward faces, keep each facet's normal independent.
   Vector3f mid=new Vector3f(a).add(q).add(c).div(3).sub(0,3.55f/16,0);

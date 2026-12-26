@@ -68,9 +68,11 @@ for x,z,w,d in [(-2.2,-1.7,4.4,.48),(-2.2,1.22,4.4,.48),(-2.2,-1.22,.48,2.44),(1
  blank_mount.append(cube(x,.15,z,w,.68,d))
 for x in (-1.9,1.5):
  for z in (-1.55,1.12):blank_mount.append(cube(x,.68,z,.40,.65,.43))
-for kind in ("pendant","amulet","crystal","blank"):
+for kind in ("pendant","amulet","crystal","blank","shard"):
  if kind=="blank":
   bones=[bone("root",[0,3.55,0]),bone("frame_blank",[0,0,0],"root",blank_mount),bone("gem_core",[0,3.55,0],"root",gem)]
+ elif kind=="shard":
+  bones=[bone("root",[0,3.55,0]),bone("gem_core",[0,3.55,0],"root",[cube(-.9,2.4,-.55,1.8,2.2,1.1,True,[0,0,18],[0,3.55,0])])]
  elif kind=="crystal":
   bones=[bone("root",[0,3.55,0]),bone("gem_core",[0,3.55,0],"root",gem)]
  else:
@@ -86,7 +88,7 @@ for name,length,amp,loop in [("idle",2.4,.8,True),("walk",.9,5,True),("run",.72,
 save("animations/amulet.animation.json",{"format_version":"1.8.0","animations":an})
 # Validate all exported geometry/animation data before Gradle packs it.
 for path in root.rglob("*.json"):json.loads(path.read_text())
-print("Generated 4 modular GeckoLib models, 11 animation clips and atlas")
+print("Generated 5 modular GeckoLib models, 11 animation clips and atlas")
 
 # Individual shard icons, generated from the same palette.
 PALETTE={"ruby":16719928,"sapphire":1462015,"emerald":2218319,"amethyst":10761709,"amber":16752667,"aquamarine":2415085,"diamond":14218751,"onyx":4733256,"topaz":16768813,"jade":10544963,"moonstone":8894719,"sunstone":16762967,"silver":13027798,"garnet":10426170,"tourmaline":3329228,"opal":15263202,"citrine":15241013,"quartz_crystal":16055551,"tanzanite":7686344,"lazurite":3775449,"agate":13613199,"rhodonite":13911691,"larimar":10214632,"labradorite":6841731,"malachite":9424204,"heliodor":15779388,"alexandrite":7683240,"morganite":15380164,"blank":13544056}
@@ -135,3 +137,27 @@ poly(g,[(11,13),(16,14),(16,20),(12,17)],"ac77e6")
 poly(g,[(16,14),(20,13),(19,17),(16,20)],"633293")
 rect(g,13,12,2,1,"fff1ff")
 write_icon("guide",g)
+
+# Pixel-art deepslate ore textures: dark layered matrix, angular coloured crystal
+# clusters with dark outlines, cut faces and small specular glints.
+ORE_PALETTE={"ruby":16719928,"sapphire":1462015,"emerald":2218319,"amethyst":10761709,"amber":16752667,"aquamarine":2415085,"diamond":14218751,"onyx":4733256,"topaz":16768813,"jade":10544963,"moonstone":8894719,"sunstone":16762967,"silver":13027798,"garnet":10426170,"tourmaline":3329228,"opal":15263202,"citrine":15241013,"quartz_crystal":16055551,"tanzanite":7686344,"lazurite":3775449,"agate":13613199,"rhodonite":13911691,"larimar":10214632,"labradorite":6841731,"malachite":9424204,"heliodor":15779388,"alexandrite":7683240,"morganite":15380164}
+for name,col in ORE_PALETTE.items():
+ import random
+ rng=random.Random(name)
+ grid=[[] for _ in range(16)]
+ for y in range(16):
+  for x in range(16):
+   v=47+((x*5+y*3)%11)+rng.randrange(-7,8)
+   if (y+(x//4))%5==0:v-=12
+   grid[y].append((v,v+2,v+5,255))
+ def shade(x,y,fac,white=0):
+  if 0<=x<16 and 0<=y<16:
+   grid[y][x]=tuple(max(0,min(255,round(((col>>s)&255)*fac+white))) for s in (16,8,0))+(255,)
+ for cx,cy in [(3,4),(11,6),(6,12),(13,13)]:
+  for dx,dy in [(0,-2),(-1,-1),(0,-1),(1,-1),(-2,0),(-1,0),(0,0),(1,0),(2,0),(-1,1),(0,1),(1,1),(0,2)]:
+   shade(cx+dx,cy+dy,.25,12)
+  for dx,dy,k,w in [(-1,-1,.88,40),(0,-1,1,62),(-1,0,.76,18),(0,0,1,12),(1,0,.58,9),(0,1,.48,5)]:shade(cx+dx,cy+dy,k,w)
+ h=w=16
+ data=b"".join(b"\0"+bytes(c for pixel in row for c in pixel) for row in grid)
+ p=root/("textures/block/"+name+"_ore.png");p.parent.mkdir(parents=True,exist_ok=True)
+ p.write_bytes(b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",struct.pack(">IIBBBBB",w,h,8,6,0,0,0))+chunk(b"IDAT",zlib.compress(data))+chunk(b"IEND",b""))

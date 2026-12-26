@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "modularamulets:diamond_ore",
+    "modularamulets:silver_ore",
+    "modularamulets:garnet_ore",
+    "modularamulets:rhodonite_ore",
+    "modularamulets:labradorite_ore",
+    "modularamulets:heliodor_ore",
+    "modularamulets:alexandrite_ore",
+    "modularamulets:morganite_ore"
+  ]
+}

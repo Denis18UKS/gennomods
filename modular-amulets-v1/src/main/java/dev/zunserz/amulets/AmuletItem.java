@@ -17,11 +17,12 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 import dev.zunserz.amulets.client.AmuletRenderer;
 
 public final class AmuletItem extends Item implements GeoItem {
- public enum Kind {PENDANT, CRYSTAL, AMULET, BLANK}
+ public enum Kind {PENDANT, CRYSTAL, AMULET, BLANK, SHARD}
  private final Kind kind;private final CrystalData preset;
  private final AnimatableInstanceCache cache=GeckoLibUtil.createInstanceCache(this);
- public AmuletItem(Kind kind,CrystalData preset){super(new Item.Properties().stacksTo((kind==Kind.CRYSTAL||kind==Kind.BLANK)?64:1));this.kind=kind;this.preset=preset;}
+ public AmuletItem(Kind kind,CrystalData preset){super(new Item.Properties().stacksTo((kind==Kind.CRYSTAL||kind==Kind.BLANK||kind==Kind.SHARD)?64:1));this.kind=kind;this.preset=preset;}
  public Kind kind(){return kind;} public CrystalData preset(){return preset;}
+ @Override public Component getName(ItemStack stack){if(kind==Kind.AMULET||kind==Kind.CRYSTAL&&stack.is(ModularAmulets.CRYSTAL.get()))return AmuletNames.name(CrystalStacks.read(stack),kind==Kind.AMULET);return super.getName(stack);}
  @Override public AnimatableInstanceCache getAnimatableInstanceCache(){return cache;}
  @Override public boolean isPerspectiveAware(){return true;}
  @Override public void registerControllers(AnimatableManager.ControllerRegistrar c){
@@ -55,6 +56,7 @@ public final class AmuletItem extends Item implements GeoItem {
  }
  @Override public void appendHoverText(ItemStack s,TooltipContext ctx,List<Component> lines,TooltipFlag flag){
   CrystalData d=CrystalStacks.read(s);
+  if(kind==Kind.SHARD){lines.add(Component.translatable("tooltip.modularamulets.shard").withStyle(ChatFormatting.GRAY));return;}
   if(kind==Kind.BLANK){lines.add(Component.translatable("tooltip.modularamulets.blank").withStyle(ChatFormatting.AQUA));lines.add(Component.translatable("tooltip.modularamulets.blank_use").withStyle(ChatFormatting.GRAY));return;}
   if(kind==Kind.PENDANT){lines.add(Component.translatable("tooltip.modularamulets.assemble").withStyle(ChatFormatting.GRAY));return;}
   lines.add(Component.literal(String.format("#%06X",d.color())).withColor(d.color()));

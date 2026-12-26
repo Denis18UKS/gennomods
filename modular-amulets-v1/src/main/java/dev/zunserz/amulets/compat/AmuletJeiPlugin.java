@@ -39,7 +39,9 @@ public final class AmuletJeiPlugin implements IModPlugin{
    details.add(tr("gem_chance",gem.chance()));details.add(tr("gem_press"));
    var data=CrystalStacks.read(s);for(String key:data.keys())details.add(SpecialNames.label(key));
    r.addItemStackInfo(s,details.toArray(Component[]::new));
-   r.addItemStackInfo(new ItemStack(gem.shard().get()),tr("shard"));
+   Component depth=Component.translatable("ore.modularamulets."+gem.id());
+   r.addItemStackInfo(new ItemStack(gem.shard().get()),tr("shard"),tr("shard_mining",depth));
+   r.addItemStackInfo(new ItemStack(gem.oreItem().get()),tr("ore",depth));
   }
   ItemStack mix=ModularAmulets.exampleComposite();
   examples.add(new Example("assemble_composite","assemble",pendant.copy(),mix.copy(),ModularAmulets.assembled(mix),ItemStack.EMPTY));

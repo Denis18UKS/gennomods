@@ -21,12 +21,13 @@ import top.theillusivec4.curios.api.CuriosApi;
 public final class ModularAmulets {
  public static final String ID="modularamulets";
  public static final DeferredRegister.Items ITEMS=DeferredRegister.createItems(ID);
+ public static final DeferredRegister.Blocks BLOCKS=DeferredRegister.createBlocks(ID);
  public static final DeferredRegister<CreativeModeTab> TABS=DeferredRegister.create(Registries.CREATIVE_MODE_TAB,ID);
  public static final CrystalData BLANK=CrystalData.of(0xffffff,Map.of(),0);
  public static final DeferredItem<AmuletItem> PENDANT=ITEMS.register("pendant",()->new AmuletItem(AmuletItem.Kind.PENDANT,BLANK));
  public static final DeferredItem<AmuletItem> AMULET=ITEMS.register("amulet",()->new AmuletItem(AmuletItem.Kind.AMULET,BLANK));
  public static final DeferredItem<AmuletItem> CRYSTAL=ITEMS.register("crystal",()->new AmuletItem(AmuletItem.Kind.CRYSTAL,BLANK));
- public record GemType(String id,DeferredItem<AmuletItem> item,DeferredItem<Item> shard,int chance) {}
+ public record GemType(String id,DeferredItem<AmuletItem> item,DeferredItem<AmuletItem> shard,DeferredBlock<net.minecraft.world.level.block.Block> ore,DeferredItem<net.minecraft.world.item.BlockItem> oreItem,int chance) {}
  public static final List<GemType> GEMS=new ArrayList<>();
  public static final DeferredItem<AmuletItem> BLANK_GEM=ITEMS.register("crystal_blank",()->new AmuletItem(AmuletItem.Kind.BLANK,CrystalData.of(0xbde9ef,Map.of(),0).withFrame(0xb78842)));
  public static final DeferredItem<GuideItem> GUIDE=ITEMS.register("guide",GuideItem::new);
@@ -60,8 +61,10 @@ public final class ModularAmulets {
  public static final DeferredItem<AmuletItem> MORGANITE=crystal("morganite",0xeaaec4,"modularamulets:periodic_absorption",0,5);
  private static DeferredItem<AmuletItem> crystal(String id,int color,String effect,int repel,int chance){
   var item=ITEMS.register(id,()->new AmuletItem(AmuletItem.Kind.CRYSTAL,CrystalData.of(color,effect.isEmpty()?Map.of():Map.of(effect,1),repel)));
-  var shard=ITEMS.register(id+"_shard",()->new Item(new Item.Properties()));
-  GEMS.add(new GemType(id,item,shard,chance));return item;
+  var shard=ITEMS.register(id+"_shard",()->new AmuletItem(AmuletItem.Kind.SHARD,CrystalData.of(color,Map.of(),0)));
+  var ore=BLOCKS.register(id+"_ore",()->new net.minecraft.world.level.block.Block(net.minecraft.world.level.block.state.BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.DEEPSLATE_DIAMOND_ORE)));
+  var oreItem=ITEMS.register(id+"_ore",()->new BlockItem(ore.get(),new Item.Properties()));
+  GEMS.add(new GemType(id,item,shard,ore,oreItem,chance));return item;
  }
  public static ItemStack assembled(ItemStack gem){return CrystalStacks.write(new ItemStack(AMULET.get()),CrystalStacks.read(gem).withFrame(BLANK.frame()));}
  public static ItemStack exampleComposite(){return CrystalStacks.fuse(new ItemStack(RUBY.get()),new ItemStack(SAPPHIRE.get()));}
@@ -73,9 +76,10 @@ public final class ModularAmulets {
    for(var g:GEMS)out.accept(g.item().get());
    out.accept(exampleComposite());out.accept(assembled(new ItemStack(AMETHYST.get())));
    for(var g:GEMS)out.accept(g.shard().get());
+   for(var g:GEMS)out.accept(g.oreItem().get());
   }).build());
  public ModularAmulets(IEventBus bus){
-  ITEMS.register(bus);TABS.register(bus);bus.addListener(this::commonSetup);
+  BLOCKS.register(bus);ITEMS.register(bus);TABS.register(bus);bus.addListener(this::commonSetup);
   NeoForge.EVENT_BUS.addListener(AmuletCommands::register);
   NeoForge.EVENT_BUS.addListener(this::tick);
   NeoForge.EVENT_BUS.addListener(AmuletPowers::death);
