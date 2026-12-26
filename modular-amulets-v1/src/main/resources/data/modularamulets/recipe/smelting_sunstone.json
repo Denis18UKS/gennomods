@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "modularamulets:sunstone_ore"
+  },
+  "result": {
+    "id": "modularamulets:sunstone",
+    "count": 1
+  },
+  "experience": 0.8,
+  "cookingtime": 200
+}

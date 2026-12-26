@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": {
+    "item": "modularamulets:labradorite_ore"
+  },
+  "result": {
+    "id": "modularamulets:labradorite",
+    "count": 1
+  },
+  "experience": 1.2,
+  "cookingtime": 100
+}

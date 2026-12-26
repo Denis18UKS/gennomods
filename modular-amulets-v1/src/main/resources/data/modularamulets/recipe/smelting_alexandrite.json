@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "modularamulets:alexandrite_ore"
+  },
+  "result": {
+    "id": "modularamulets:alexandrite",
+    "count": 1
+  },
+  "experience": 1.2,
+  "cookingtime": 200
+}

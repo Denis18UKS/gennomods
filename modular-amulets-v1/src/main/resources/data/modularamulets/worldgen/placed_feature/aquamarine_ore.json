@@ -2,8 +2,8 @@
   "feature": "modularamulets:aquamarine_ore",
   "placement": [
     {
-      "type": "minecraft:rarity_filter",
-      "chance": 12
+      "type": "minecraft:count",
+      "count": 1
     },
     {
       "type": "minecraft:in_square"
@@ -16,7 +16,7 @@
           "absolute": -59
         },
         "max_inclusive": {
-          "absolute": -16
+          "absolute": 0
         }
       }
     },

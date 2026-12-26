@@ -36,7 +36,7 @@ public final class AmuletJeiPlugin implements IModPlugin{
    examples.add(new Example("extract_"+gem.id(),"extract",amulet.copy(),ItemStack.EMPTY,pendant.copy(),CrystalStacks.write(new ItemStack(ModularAmulets.CRYSTAL.get()),CrystalStacks.read(s))));
    examples.add(new Example("fuse_"+gem.id(),"fuse",ruby.copy(),s.copy(),CrystalStacks.fuse(ruby,s),ItemStack.EMPTY));
    List<Component> details=new ArrayList<>();
-   details.add(tr("gem_chance",gem.chance()));details.add(tr("gem_press"));
+   details.add(tr("gem_chance",gem.chance()));details.add(tr("gem_press"));details.add(tr("gem_smelting"));
    var data=CrystalStacks.read(s);for(String key:data.keys())details.add(SpecialNames.label(key));
    r.addItemStackInfo(s,details.toArray(Component[]::new));
    Component depth=Component.translatable("ore.modularamulets."+gem.id());

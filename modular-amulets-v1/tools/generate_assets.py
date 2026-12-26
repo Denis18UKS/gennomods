@@ -155,8 +155,8 @@ for name,col in ORE_PALETTE.items():
    grid[y][x]=tuple(max(0,min(255,round(((col>>s)&255)*fac+white))) for s in (16,8,0))+(255,)
  for cx,cy in [(3,4),(11,6),(6,12),(13,13)]:
   for dx,dy in [(0,-2),(-1,-1),(0,-1),(1,-1),(-2,0),(-1,0),(0,0),(1,0),(2,0),(-1,1),(0,1),(1,1),(0,2)]:
-   shade(cx+dx,cy+dy,.25,12)
-  for dx,dy,k,w in [(-1,-1,.88,40),(0,-1,1,62),(-1,0,.76,18),(0,0,1,12),(1,0,.58,9),(0,1,.48,5)]:shade(cx+dx,cy+dy,k,w)
+   shade(cx+dx,cy+dy,.52,17)
+  for dx,dy,k,w in [(-1,-1,.97,40),(0,-1,1,85),(1,-1,.85,22),(-1,0,1,24),(0,0,1,20),(1,0,.82,14),(-1,1,.72,12),(0,1,.78,15),(1,1,.58,12),(0,2,.61,12)]:shade(cx+dx,cy+dy,k,w)
  h=w=16
  data=b"".join(b"\0"+bytes(c for pixel in row for c in pixel) for row in grid)
  p=root/("textures/block/"+name+"_ore.png");p.parent.mkdir(parents=True,exist_ok=True)

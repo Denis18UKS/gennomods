@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "modularamulets:jade_ore"
+  },
+  "result": {
+    "id": "modularamulets:jade",
+    "count": 1
+  },
+  "experience": 0.5,
+  "cookingtime": 200
+}

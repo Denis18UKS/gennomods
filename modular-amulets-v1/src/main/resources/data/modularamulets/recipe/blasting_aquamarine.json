@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": {
+    "item": "modularamulets:aquamarine_ore"
+  },
+  "result": {
+    "id": "modularamulets:aquamarine",
+    "count": 1
+  },
+  "experience": 0.5,
+  "cookingtime": 100
+}

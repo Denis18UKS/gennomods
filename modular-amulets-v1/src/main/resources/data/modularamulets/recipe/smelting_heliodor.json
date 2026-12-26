@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "modularamulets:heliodor_ore"
+  },
+  "result": {
+    "id": "modularamulets:heliodor",
+    "count": 1
+  },
+  "experience": 1.2,
+  "cookingtime": 200
+}

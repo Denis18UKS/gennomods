@@ -1,6 +1,6 @@
 plugins { id 'java'; id 'net.neoforged.moddev' version '2.0.141' }
 group='dev.zunserz'
-version='1.0.0-alpha.7'
+version='1.0.0-alpha.8'
 base.archivesName='ModularAmulets-NeoForge-1.21.1'
 java.toolchain.languageVersion=JavaLanguageVersion.of(21)
 repositories { mavenCentral(); maven { url='https://api.modrinth.com/maven' }; maven { url='https://maven.createmod.net' }; maven { url='https://maven.blamejared.com' } }
@@ -36,3 +36,6 @@ tasks.named('check') { dependsOn 'testMotion' }
 
 tasks.register('testVisual', JavaExec) { dependsOn testClasses; classpath=sourceSets.test.runtimeClasspath; mainClass='dev.zunserz.amulets.VisualTest' }
 tasks.named('check') { dependsOn 'testVisual' }
+
+tasks.register('testOreResources', Exec) { commandLine 'python3', 'tools/test_ore_resources.py' }
+tasks.named('check') { dependsOn 'testOreResources' }

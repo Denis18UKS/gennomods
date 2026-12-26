@@ -1,198 +1,338 @@
 {
   "ruby": {
+    "tier": "rare",
     "min": -59,
-    "max": -27,
-    "rarity": 18,
-    "size": 3,
-    "color": 16719928
+    "max": -20,
+    "size": 4,
+    "color": 16719928,
+    "attempts_per_chunk": {
+      "other": 0.5,
+      "swamp": 2,
+      "mangrove": 1
+    }
   },
   "sapphire": {
+    "tier": "common",
     "min": -59,
-    "max": -16,
-    "rarity": 12,
-    "size": 4,
-    "color": 1462015
+    "max": 0,
+    "size": 6,
+    "color": 1462015,
+    "attempts_per_chunk": {
+      "other": 1,
+      "swamp": 4,
+      "mangrove": 3
+    }
   },
   "emerald": {
+    "tier": "rare",
     "min": -59,
-    "max": -27,
-    "rarity": 18,
-    "size": 3,
-    "color": 2218319
+    "max": -20,
+    "size": 4,
+    "color": 2218319,
+    "attempts_per_chunk": {
+      "other": 0.5,
+      "swamp": 2,
+      "mangrove": 1
+    }
   },
   "amethyst": {
+    "tier": "rare",
     "min": -59,
-    "max": -27,
-    "rarity": 18,
-    "size": 3,
-    "color": 10761709
+    "max": -20,
+    "size": 4,
+    "color": 10761709,
+    "attempts_per_chunk": {
+      "other": 0.5,
+      "swamp": 2,
+      "mangrove": 1
+    }
   },
   "amber": {
+    "tier": "rare",
     "min": -59,
-    "max": -27,
-    "rarity": 18,
-    "size": 3,
-    "color": 16752667
+    "max": -20,
+    "size": 4,
+    "color": 16752667,
+    "attempts_per_chunk": {
+      "other": 0.5,
+      "swamp": 2,
+      "mangrove": 1
+    }
   },
   "aquamarine": {
+    "tier": "common",
     "min": -59,
-    "max": -16,
-    "rarity": 12,
-    "size": 4,
-    "color": 2415085
+    "max": 0,
+    "size": 6,
+    "color": 2415085,
+    "attempts_per_chunk": {
+      "other": 1,
+      "swamp": 4,
+      "mangrove": 3
+    }
   },
   "diamond": {
+    "tier": "exceptional",
     "min": -59,
-    "max": -40,
-    "rarity": 30,
-    "size": 2,
-    "color": 14218751
+    "max": -32,
+    "size": 3,
+    "color": 14218751,
+    "attempts_per_chunk": {
+      "other": 0.125,
+      "swamp": 1,
+      "mangrove": 0.5
+    }
   },
   "onyx": {
+    "tier": "rare",
     "min": -59,
-    "max": -27,
-    "rarity": 18,
-    "size": 3,
-    "color": 4733256
+    "max": -20,
+    "size": 4,
+    "color": 4733256,
+    "attempts_per_chunk": {
+      "other": 0.5,
+      "swamp": 2,
+      "mangrove": 1
+    }
   },
   "topaz": {
+    "tier": "rare",
     "min": -59,
-    "max": -27,
-    "rarity": 18,
-    "size": 3,
-    "color": 16768813
+    "max": -20,
+    "size": 4,
+    "color": 16768813,
+    "attempts_per_chunk": {
+      "other": 0.5,
+      "swamp": 2,
+      "mangrove": 1
+    }
   },
   "jade": {
+    "tier": "common",
     "min": -59,
-    "max": -16,
-    "rarity": 12,
-    "size": 4,
-    "color": 10544963
+    "max": 0,
+    "size": 6,
+    "color": 10544963,
+    "attempts_per_chunk": {
+      "other": 1,
+      "swamp": 4,
+      "mangrove": 3
+    }
   },
   "moonstone": {
+    "tier": "rare",
     "min": -59,
-    "max": -27,
-    "rarity": 18,
-    "size": 3,
-    "color": 8894719
+    "max": -20,
+    "size": 4,
+    "color": 8894719,
+    "attempts_per_chunk": {
+      "other": 0.5,
+      "swamp": 2,
+      "mangrove": 1
+    }
   },
   "sunstone": {
+    "tier": "rare",
     "min": -59,
-    "max": -27,
-    "rarity": 18,
-    "size": 3,
-    "color": 16762967
+    "max": -20,
+    "size": 4,
+    "color": 16762967,
+    "attempts_per_chunk": {
+      "other": 0.5,
+      "swamp": 2,
+      "mangrove": 1
+    }
   },
   "silver": {
+    "tier": "exceptional",
     "min": -59,
-    "max": -40,
-    "rarity": 30,
-    "size": 2,
-    "color": 13027798
+    "max": -32,
+    "size": 3,
+    "color": 13027798,
+    "attempts_per_chunk": {
+      "other": 0.125,
+      "swamp": 1,
+      "mangrove": 0.5
+    }
   },
   "garnet": {
+    "tier": "exceptional",
     "min": -59,
-    "max": -40,
-    "rarity": 30,
-    "size": 2,
-    "color": 10426170
+    "max": -32,
+    "size": 3,
+    "color": 10426170,
+    "attempts_per_chunk": {
+      "other": 0.125,
+      "swamp": 1,
+      "mangrove": 0.5
+    }
   },
   "tourmaline": {
+    "tier": "rare",
     "min": -59,
-    "max": -27,
-    "rarity": 18,
-    "size": 3,
-    "color": 3329228
+    "max": -20,
+    "size": 4,
+    "color": 3329228,
+    "attempts_per_chunk": {
+      "other": 0.5,
+      "swamp": 2,
+      "mangrove": 1
+    }
   },
   "opal": {
+    "tier": "rare",
     "min": -59,
-    "max": -27,
-    "rarity": 18,
-    "size": 3,
-    "color": 15263202
+    "max": -20,
+    "size": 4,
+    "color": 15263202,
+    "attempts_per_chunk": {
+      "other": 0.5,
+      "swamp": 2,
+      "mangrove": 1
+    }
   },
   "citrine": {
+    "tier": "rare",
     "min": -59,
-    "max": -27,
-    "rarity": 18,
-    "size": 3,
-    "color": 15241013
+    "max": -20,
+    "size": 4,
+    "color": 15241013,
+    "attempts_per_chunk": {
+      "other": 0.5,
+      "swamp": 2,
+      "mangrove": 1
+    }
   },
   "quartz_crystal": {
+    "tier": "common",
     "min": -59,
-    "max": -16,
-    "rarity": 12,
-    "size": 4,
-    "color": 16055551
+    "max": 0,
+    "size": 6,
+    "color": 16055551,
+    "attempts_per_chunk": {
+      "other": 1,
+      "swamp": 4,
+      "mangrove": 3
+    }
   },
   "tanzanite": {
+    "tier": "rare",
     "min": -59,
-    "max": -27,
-    "rarity": 18,
-    "size": 3,
-    "color": 7686344
+    "max": -20,
+    "size": 4,
+    "color": 7686344,
+    "attempts_per_chunk": {
+      "other": 0.5,
+      "swamp": 2,
+      "mangrove": 1
+    }
   },
   "lazurite": {
+    "tier": "common",
     "min": -59,
-    "max": -16,
-    "rarity": 12,
-    "size": 4,
-    "color": 3775449
+    "max": 0,
+    "size": 6,
+    "color": 3775449,
+    "attempts_per_chunk": {
+      "other": 1,
+      "swamp": 4,
+      "mangrove": 3
+    }
   },
   "agate": {
+    "tier": "rare",
     "min": -59,
-    "max": -27,
-    "rarity": 18,
-    "size": 3,
-    "color": 13613199
+    "max": -20,
+    "size": 4,
+    "color": 13613199,
+    "attempts_per_chunk": {
+      "other": 0.5,
+      "swamp": 2,
+      "mangrove": 1
+    }
   },
   "rhodonite": {
+    "tier": "exceptional",
     "min": -59,
-    "max": -40,
-    "rarity": 30,
-    "size": 2,
-    "color": 13911691
+    "max": -32,
+    "size": 3,
+    "color": 13911691,
+    "attempts_per_chunk": {
+      "other": 0.125,
+      "swamp": 1,
+      "mangrove": 0.5
+    }
   },
   "larimar": {
+    "tier": "common",
     "min": -59,
-    "max": -16,
-    "rarity": 12,
-    "size": 4,
-    "color": 10214632
+    "max": 0,
+    "size": 6,
+    "color": 10214632,
+    "attempts_per_chunk": {
+      "other": 1,
+      "swamp": 4,
+      "mangrove": 3
+    }
   },
   "labradorite": {
+    "tier": "exceptional",
     "min": -59,
-    "max": -40,
-    "rarity": 30,
-    "size": 2,
-    "color": 6841731
+    "max": -32,
+    "size": 3,
+    "color": 6841731,
+    "attempts_per_chunk": {
+      "other": 0.125,
+      "swamp": 1,
+      "mangrove": 0.5
+    }
   },
   "malachite": {
+    "tier": "rare",
     "min": -59,
-    "max": -27,
-    "rarity": 18,
-    "size": 3,
-    "color": 9424204
+    "max": -20,
+    "size": 4,
+    "color": 9424204,
+    "attempts_per_chunk": {
+      "other": 0.5,
+      "swamp": 2,
+      "mangrove": 1
+    }
   },
   "heliodor": {
+    "tier": "exceptional",
     "min": -59,
-    "max": -40,
-    "rarity": 30,
-    "size": 2,
-    "color": 15779388
+    "max": -32,
+    "size": 3,
+    "color": 15779388,
+    "attempts_per_chunk": {
+      "other": 0.125,
+      "swamp": 1,
+      "mangrove": 0.5
+    }
   },
   "alexandrite": {
+    "tier": "exceptional",
     "min": -59,
-    "max": -40,
-    "rarity": 30,
-    "size": 2,
-    "color": 7683240
+    "max": -32,
+    "size": 3,
+    "color": 7683240,
+    "attempts_per_chunk": {
+      "other": 0.125,
+      "swamp": 1,
+      "mangrove": 0.5
+    }
   },
   "morganite": {
+    "tier": "exceptional",
     "min": -59,
-    "max": -40,
-    "rarity": 30,
-    "size": 2,
-    "color": 15380164
+    "max": -32,
+    "size": 3,
+    "color": 15380164,
+    "attempts_per_chunk": {
+      "other": 0.125,
+      "swamp": 1,
+      "mangrove": 0.5
+    }
   }
 }

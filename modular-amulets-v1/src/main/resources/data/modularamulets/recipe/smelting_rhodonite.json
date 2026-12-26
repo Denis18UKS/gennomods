@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "modularamulets:rhodonite_ore"
+  },
+  "result": {
+    "id": "modularamulets:rhodonite",
+    "count": 1
+  },
+  "experience": 1.2,
+  "cookingtime": 200
+}

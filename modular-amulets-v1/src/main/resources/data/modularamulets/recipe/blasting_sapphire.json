@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": {
+    "item": "modularamulets:sapphire_ore"
+  },
+  "result": {
+    "id": "modularamulets:sapphire",
+    "count": 1
+  },
+  "experience": 0.5,
+  "cookingtime": 100
+}
